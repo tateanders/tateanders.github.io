@@ -2,6 +2,15 @@
 // into its docked top-left spot as you scroll. The tagline fades out along the way.
 // CSS positions the name in its docked spot; this script only applies a transform.
 
+// Always open at the top of the page: don't restore the last scroll position on
+// reload, and drop any #section left in the URL from clicking a nav link.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (location.hash) {
+  history.replaceState(null, '', location.pathname + location.search);
+}
+window.scrollTo(0, 0);
+window.addEventListener('load', () => window.scrollTo(0, 0));
+
 (function () {
   const title = document.querySelector('.site-title');
   const tagline = document.querySelector('.hero-tagline');

@@ -15,19 +15,64 @@ body {
   width: 70%;
 }
 
+/* ----- Sections ----- */
+/* Each top-level section is its own panel; gaps between them show the background */
 main {
-  background-color: rgba(160, 160, 160, 0.8);
-  padding: 0 15px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding-bottom: 3rem;
+}
+
+.panel {
+  background-color: rgba(200, 200, 200, 0.85);
+  border-radius: 14px;
+  padding: 1.5rem 2rem 2rem;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+  scroll-margin-top: calc(var(--header-height) + 1rem); /* nav jumps clear the fixed header */
+  line-height: 1.5;
+}
+
+.panel h2 {
+  text-align: center;
+  margin: 0 0 1rem;
+}
+
+/* Sub-groups inside a panel (Web Development, ORTSOC, Coursework, ...) */
+.group-title {
+  margin: 2rem 0 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.panel-intro {
+  margin: 0 0 1rem;
+}
+
+/* Projects / courses / rotations */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background-color: rgba(255, 255, 255, 0.9);
   border-radius: 10px;
+  padding: 1.25rem;
 }
 
-h2 {
-  text-align: center;
-  padding-top: 20px;
+.card h4 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
 }
 
-h3 {
-  text-align: center;
+.card p {
+  margin: 0 0 0.75rem;
+}
+
+.card p:last-child {
+  margin-bottom: 0;
 }
 
 
@@ -103,6 +148,7 @@ h3 {
 
 .hero-tagline {
   margin: 0;
+  text-align: center;
   will-change: opacity;
 }
 
@@ -110,6 +156,10 @@ h3 {
 /* ----- Small phones ----- */
 /* Keep the nav compact so it doesn't run into the docked name */
 @media (max-width: 600px) {
+  body {
+    width: 92%;
+  }
+
   #siteHeader {
     padding: 0.5rem 1rem;
   }
@@ -118,6 +168,10 @@ h3 {
     left: 1rem;
     font-size: 1.15rem;
     top: calc((var(--header-height) - 1.15rem) / 2);
+  }
+
+  .panel {
+    padding: 1.25rem 1rem 1.5rem;
   }
 
   #navBar {

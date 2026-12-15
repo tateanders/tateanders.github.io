@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset='utf-8'>
+    <meta http-equiv='X-UA-Compatible' content='IE=edge'>
+    <title>Tate Christensen</title>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <meta name='robots' content='noindex'>
+    <link rel='stylesheet' type='text/css' media='screen' href='main.css'>
+    <script src='main.js'></script>
+
+    <!-- <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png"> 
+    <link rel="icon" type="image/png" sizes="512x512" href="favicon/android-chrome-512x512.png"> 
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon/android-chrome-192x192.png"> 
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png"> 
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png"> 
+    <link rel="manifest" href="favicon/site.webmanifest"> -->
+</head>
+
+<body>
+    <header id="siteHeader">
+        <h1 class="site-title">Tate Christensen</h1>
+
+        <nav class="local" id="navBar">
+            <a href="#aboutMe">About Me</a>
+            <a href="#notableProjects">Notable Projects</a>
+            <a href="#computerScience">Computer Science</a>
+            <a href="#cybersecurity">Cybersecurity</a>
+            <a href="resume.pdf" download>Resume</a>
+        </nav>
+    </header>
+
+    <section class="hero" id="hero">
+        <h2>Security-focused CS grad looking for hands-on roles in software development and cybersecurity</h2>
+    </section>
+
+    <main>
+        <Section id="aboutMe">
+            <h2>About Me</h2>
+            <article>
+                <p>
+                    My name is Tate Christensen and I’m a Cybersecurity-focused Computer Science graduate from Oregon State University. 
+                    My accomplishments at Oregon State include making dean’s list for the spring 2026 semester, a 3.5 GPA in my 
+                    cybersecurity focus, and leading DJing and special event coordination at Pi Kappa Alpha. The subjects I most enjoyed 
+                    in school were Low-Level Programming, UX design, Security Engineering, and Penetration Testing.
+                </p>
+
+                <p>
+                    Born and raised in Salt Lake City, I grew up snowboarding, mountain biking, climbing, and backpacking. In 2017 I received 
+                    my Eagle Scout award, which taught me to lead and work with others while enhancing my love for the outdoors. Additionally, 
+                    I played lacrosse for 8 years traveling with a club team to various locations in the United States to participate in 
+                    tournaments.
+                </p>
+
+                <p>
+                    Following graduation, I obtained CompTIA’s Security+ and Microsoft’s SC-200 certifications, as well as beginning my current 
+                    Debian home lab project. I also spent a month solo traveling Europe where I visited Oslo, Stockholm, Copenhagen, Belin, 
+                    Amsterdam, Paris, and Barcelona. I’m currently planning to relocate but based in Salt Lake applying for on-site jobs 
+                    elsewhere.
+                </p>
+            </article>
+        </Section>
+
+        <Section id="notableProjects">
+            <!--insert github links here too-->
+            <h2>Notable Projects</h2>
+
+            <article>
+                <h3>Music Manager</h3>
+                <sub>Personal Project</sub>
+                <p>
+                    When learning how to DJ, I noticed how frustrating it could be to organize a music library with thousands of songs. You set 
+                    up folders with different genres, load those into Serato crates, then if you want to move songs between folders or use your 
+                    library on a friend’s laptop, everything needs to get set up again.
+                </p>
+                <p>
+                    This project, built with a frontend and backend in C using Raylib and the Clay layout library goes through all of your 
+                    music and adds frame metadata to the mp3 files reflecting their directory path, which can be used with Serato smart crates 
+                    to make the playlist structure in Serato mirror that in the directory.
+                </p>
+                <p>
+                    I also added a feature that uses Blake2B hashing to find any duplicate mp3 files across the user’s library and show where 
+                    each copy is located.
+                </p>
+            </article>
+
+            <article>
+                <h3>ADHDplication</h3>
+                <sub>Personal Project</sub>
+                <p>
+                    This is an ongoing project I started building for the Apple Swift student challenge. The goal is to eliminate as much 
+                    friction as possible when planning out tasks and scheduled events while providing useful tools to help individuals with 
+                    ADHD function at a higher level. This is done through strategically limiting buried menus and simplifying the UI while 
+                    gamifying the whole process to make it more enjoyable.
+                </p>
+            </article>
+
+            <article>
+                <h3>Debian Home Lab</h3>
+                <sub>Personal Project</sub>
+                <p>
+                    Building a hardened a Debian 13 home server with key-only SSH, a default-deny UFW firewall, and automatic security updates, 
+                    all managed remotely over SSH and Tailscale. Found and fixed two firewall bypasses where Docker and Tailscale added 
+                    iptables rules ahead of UFW, then verified the fixes with port tests and kernel logs and confirmed they held after reboots. 
+                    Automated installs with re-runnable Bash scripts that verify their own results, and installed a reviewed third-party 
+                    firewall script from a copy kept in the repo so rebuilds stay consistent.
+                </p>
+                <p>
+                    Wrote a rebuild guide and decision log, including root-causing a boot failure to a stale bootloader left over from a 
+                    previous OS install.
+                </p>
+            </article>
+
+            <article>
+                <h3>Clause Vault</h3>
+                <sub>Coursework</sub>
+                <p>
+                    Worked with a peer to create a REACT database management system (DBMS) to track and manage training data for an AI model 
+                    whose purpose is to classify legal terms in terms and conditions, privacy policies, and terms of service agreements. This 
+                    DBMS simplifies inputting and correlating relationships between clauses, companies, industry types, semantic meanings, and 
+                    document names to allow for more time to be spent collecting and verifying training data for the model.
+                </p>
+            </article>
+
+            <article>
+                <h3>Phishing Report Site</h3>
+                <sub>Capstone</sub>
+                <p>
+                    Worked collaboratively to build a REACT-based web application for ORTSOC clients to report phishing emails with input 
+                    fields including sender and message 
+                </p>
+            </article>
+
+            <article>
+                <h3>Phishing Report Site</h3>
+                <sub>Capstone</sub>
+                <p>
+                    Worked collaboratively to build a REACT-based web application for ORTSOC clients to report phishing emails with input 
+                    fields including sender and message 
+                </p>
+            </article>
+
+        </Section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <Section>
+            <article id="frontendDesign">
+                <h3>Frontend Design</h3>
+
+                <!--Explain the concept of frontend design-->
+                <p><strong>Frontend design</strong> is the process of designing a website with the best design, graphical user-interface, and interactive 
+                experience. This is done through consistent color, typography, and illustration scemes as well as proper fonts, photos, icons, and 
+                navigation systems. <strong>Usability</strong> and <strong>inclusivity</strong> are ways we look at how well the experience of using
+                the product will go for the user.
+                </p>
+
+                <!--The five "E"s of usability, in a definition list that separates the topics and descriptions.-->
+                <dl>
+                    <dt><strong>Effective</strong></dt>
+                    <dd>The layout should be <strong>effective</strong> in helping users meet their goals with the most accurate results.</dd>
+
+                    <dt><strong>Efficient</strong></dt>
+                    <dd>The layout should be <strong>efficient</strong> in helping the user meet their goals with the least number of steps.</dd>
+
+                    <dt><strong>Easy to navigate</strong></dt>
+                    <dd>Your product needs to be <strong>easy to navigate</strong>, especially for new users. Users should immediately know how where to 
+                    locate their goal.</dd>
+
+                    <dt><strong>Error-free</strong></dt>
+                    <dd>It should also be <strong>error-free</strong> to prevent accessibility and availability issues. This can be accomplished by learning 
+                    what errors users commonly run in to.</dd>
+
+                    <dt><strong>Enjoyable to use</strong></dt>
+                    <dd>Finally, Your product should be <strong>enjoyable to use</strong>. This means it understanding your target audience and integrating 
+                    the needs for the website with good product design.</dd>
+                </dl>
+
+                <!--The purpose of each of the page layout tags, in a paragraph. Focus on the 6 we use in this assignment.-->
+                <!--Header, Nav, Main, Section, Article, Footer.-->
+                <p>The page layout tags used in this assignment were <strong>header</strong>, <strong>nav</strong>, <strong>main</strong>, <strong>section</strong>, 
+                <strong>article</strong>, and <strong>footer</strong>. The <strong>header</strong> is used for displaying a title for the page you're on.  
+                <strong>Nav</strong> is used to attach other pages of the website to the currect one so the user can navigate between them. <strong>Main</strong> 
+                declares where the bulk of the webpage will go. <strong>Section</strong> defines different sections of the webpage while <strong>article</strong> 
+                defines each article in the section. Finally, the <strong>footer</strong> is at the bottom of the web page and holds things like the copywrite data.
+                </p>
+
+                <!--How anchors link to external content, internal content, and from page-to-page, in an ordered list. Focus on the concepts from the Explorations.-->
+                <p>Now, let's take a look at how anchors link to external content, internal content, and from page-to-page</p>
+                <ol>
+                    <li><strong>External Content:</strong> Anchors can be used to link external pages to navigate the user to other websites that may be relevant to 
+                    the website.</li>
+                    <li><strong>Internal Content:</strong> Another place anchors can be used is to jump to different sections of the same webpage.</li>
+                    <li><strong>Page-to-page:</strong> Finally, anchors can be used to jump between different webpages on the same website.</li>
+                </ol>
+            </article>
+
+            <article id="optimizingImages">
+                <h3>Optimizing Images</h3>
+
+                <!--Name and explain the purpose of the 6 major image optimizing specifications.-->
+                <dl>
+                    <dt><strong>Descriptive file name</strong></dt>
+                    <dd>Making sure the file name describes the image well is not only important for helping others understand your code but also to help with 
+                    <strong>search engine optimization</strong>. To do this make sure you are including the who, what, when, and where of a photo.</dd>
+
+                    <dt><strong>Small file size</strong></dt>
+                    <dd>Reducing your file sizes to be as small as possible will ensure that the webpage and images will load in a timely manner. Two terms to note 
+                    are <strong>lossy</strong> compression, which discards some of the image data and can result in pixelization, and <strong>lossless</strong> 
+                    compression, which compresses the image without losing any data.</dd>
+
+                    <dt><strong>Exact dimensions</strong></dt>
+                    <dd>Make sure to resize your images so that they fit the dimensions of your webpage. This will make it so that your browser only has to load the 
+                    image you will see and not the full resolution.</dd>
+
+                    <dt><strong>Correct file format</strong></dt>
+                    <dd>Use JPG for images and 8-bit PNG for smaller graphics. Graphics with transparency usually need a 24-bit PNG.</dd>
+
+                    <dt><strong>Reduced resolution</strong></dt>
+                    <dd>Devices like smartphones usually have much lower resolutions so you should provide multiple image sizes for different displays.</dd>
+
+                    <dt><strong>Color Mode</strong></dt>
+                    <dd>Indexed for GIF (and sometimes PNG) and RGB for most everything else.</dd>
+                </dl>
+
+                <!--Name and explain the file formats appropriate for photos and for line art.-->
+                <p>The file format appropriate for photos are JPG and the format for line art is PNG. JPG is able to take all of the individual colors and pixels of an 
+                image and compress it all down to a much smaller file size, while PNG can leave images somewhat pixelated so it is better used on graphics and line art.</p>
+            </article>
+
+            <article id="favicons">
+                <h3>Favicons</h3>
+                <!--How do browsers and devices use favicons?-->
+                <p>Browsers and devices use favicons to represent their webpage. The favicon is used in many places including the search bar, the users desktop, and in the 
+                webpage itself.</p>
+            </article>
+        </Section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Tate Christensen</p>
+    </footer>
+</body>
+
+</html>

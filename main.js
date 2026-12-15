@@ -241,6 +241,15 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     update();
   }
 
+  // Clicking the name (docked top-left) scrolls back to the top of the page
+  const homeLink = title.querySelector('.home-link');
+  if (homeLink) {
+    homeLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    });
+  }
+
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', refresh);
   reduceMotion.addEventListener('change', update);

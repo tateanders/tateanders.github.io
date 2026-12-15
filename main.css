@@ -107,6 +107,23 @@ p {
   transform-origin: top left;
 }
 
+/* The name is a link back to the top. It only looks/acts clickable once it's
+   docked in the header (main.js adds .is-docked). */
+.home-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: default;
+}
+
+#siteHeader.is-docked .home-link {
+  cursor: pointer;
+}
+
+#siteHeader.is-docked .home-link:hover,
+#siteHeader.is-docked .home-link:focus-visible {
+  opacity: 0.75;
+}
+
 /* Once main.js takes over, the name is rendered at its LARGE size and only ever
    scaled down (to dock it). Scaling text down stays sharp; scaling up pixelates. */
 .site-title.is-animated {
@@ -165,6 +182,9 @@ p {
 #aboutMe {
   grid-column: 1;
   grid-row: 2;
+  /* Nav jump lands with the section top right under the header, so the title is
+     exactly in its pinned spot and the text starts at its first line. */
+  scroll-margin-top: var(--header-height);
 }
 
 
@@ -463,6 +483,7 @@ p {
   text-overflow: ellipsis;
   margin-left: 0.3em;
   padding-left: 0.1em; /* room for the slash, which overhangs to the left */
+  line-height: 1.35;   /* room for descenders (g, p, y) so overflow:hidden doesn't clip them */
   font-size: 0.32em;
   font-weight: 500;
   letter-spacing: -0.01em;

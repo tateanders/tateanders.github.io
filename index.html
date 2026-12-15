@@ -30,22 +30,30 @@
         </nav>
     </header>
 
-    <section class="hero" id="hero">
-        <div class="hero-text">
-            <h2 class="hero-tagline">Security-focused CS grad looking for hands-on roles in software development and cybersecurity</h2>
-        </div>
+    <!-- Hero + About Me share this grid so the photo (right column) can stay put
+         while About Me scrolls up beside it, then leave together at the end. -->
+    <div class="intro">
+        <section class="hero" id="hero">
+            <div class="hero-text">
+                <h2 class="hero-tagline">Security-focused CS grad looking for hands-on roles in software development and cybersecurity</h2>
+            </div>
+        </section>
+
         <img class="hero-photo" src="images/gradpic-1200.jpeg" width="800" height="1200"
              alt="Tate Christensen in a white shirt and Oregon State Class of 2026 stole, standing under a campus archway">
-    </section>
 
-    <!-- Decorative rule under the large name: draws in from the left edge on load,
-         pulls away to the right on scroll. Positioned by main.js. -->
-    <div class="name-rule" aria-hidden="true"><span></span></div>
-
-    <main>
-        <section class="panel" id="aboutMe">
-            <h2>About Me</h2>
-            <div class="panel-body">
+        <!-- About Me mirrors the hero: big red title + rule (pinned level with the
+             photo top), text in the tagline's spot that fades in/out as it scrolls. -->
+        <section class="about" id="aboutMe">
+            <!-- The title pins while .about-zone is on screen. main.js sizes the zone so the
+                 title lets go exactly when the text ends, the same moment as the photo. -->
+            <div class="about-zone">
+                <div class="about-head">
+                    <h2 class="about-title">About Me</h2>
+                    <div class="about-rule" aria-hidden="true"></div>
+                </div>
+            </div>
+            <div class="about-text">
                 <p>
                     My name is Tate Christensen and I’m a Cybersecurity-focused Computer Science graduate from Oregon State University.
                     My accomplishments at Oregon State include making dean’s list for the spring 2026 term, a 3.5 GPA in my cybersecurity
@@ -65,8 +73,16 @@
                     elsewhere.
                 </p>
             </div>
+            <!-- Fixed fade at the bottom of the screen, shown only while About Me is pinned -->
+            <div class="about-fade" aria-hidden="true"></div>
         </section>
+    </div>
 
+    <!-- Decorative rule under the large name: draws in from the left edge on load,
+         pulls away to the right on scroll. Positioned by main.js. -->
+    <div class="name-rule" aria-hidden="true"><span></span></div>
+
+    <main>
         <section class="panel" id="personalProjects">
             <h2>Personal Projects</h2>
             <div class="panel-body">

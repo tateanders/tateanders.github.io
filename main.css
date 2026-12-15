@@ -138,21 +138,129 @@ p {
 
 
 /* ----- Hero ----- */
-/* First screen: text column on the left, photo on the right. Both columns start at
-   the same top edge, and JS places the large name on that edge (level with the photo
-   top). Same max-width/gutters as the sections so edges line up. */
-.hero {
+/* Hero + About Me share one grid: left column = first screen, then About Me;
+   right column = the photo, which spans both rows and is sticky. So the photo stays
+   put while About Me scrolls up beside it, and leaves with it when About Me ends.
+   Same max-width/gutters as the sections so edges line up. */
+.intro {
   display: grid;
   grid-template-columns: 1.8fr 1fr;
   column-gap: 4vw;
-  align-items: start;
-  align-content: center;
-
-  min-height: 100vh;
   max-width: 1280px;
   margin: 0 auto;
-  padding: var(--header-height) var(--gutter) 2rem;
+  padding: 0 var(--gutter);
+}
+
+/* First screen (left column). --photo-top is set by main.js (photo vertically
+   centred); padding by the same amount puts the name level with the photo's top. */
+.hero {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 100vh;
+  padding-top: var(--photo-top, 20vh);
   box-sizing: border-box;
+}
+
+#aboutMe {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+
+/* ----- About Me (styled like the hero) ----- */
+/* Title + rule pin just under the header, padded so the title sits level with the
+   photo's top. Its background hides the text scrolling up behind it. */
+.about-head {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 2;
+  padding-top: calc(var(--photo-top, 20vh) - var(--header-height));
+  background-color: var(--bg);
+}
+
+/* Short fade under the title: text fades out as it scrolls up under it */
+.about-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 1.5rem;
+  background: linear-gradient(var(--bg), rgba(244, 243, 239, 0));
+  pointer-events: none;
+}
+
+/* Same size, weight and red as the large name (main.js sets --hero-name-size) */
+.about-title {
+  margin: -0.1em 0 0; /* same cap nudge as the name, so the letters sit flush with the photo top */
+  font-size: var(--hero-name-size, 5.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--accent);
+}
+
+/* Rule: same span as the name's rule (left edge of the screen to the tagline's
+   right edge). Draws in from the right when About Me scrolls into view. */
+.about-rule {
+  height: 3px;
+  margin: 14px var(--tag-inset, 0px) 0 calc(-1 * var(--col-left, 0px));
+  background-color: var(--ink);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.about.is-in .about-rule {
+  transform: scaleX(1);
+}
+
+/* Zone that the title pins inside. main.js sets its height (--zone-h) and pulls
+   the text back up under it (--text-pull) so the text still starts right below the
+   rule. The title's background hides the text as it scrolls up behind it. */
+.about-zone {
+  height: var(--zone-h, auto);
+}
+
+/* Text: sits where the tagline sits, in the tagline's style, all one size */
+.about-text {
+  margin-top: calc(-1 * var(--text-pull, 0px));
+  padding-top: 1.5rem;
+}
+
+.about-text p {
+  max-width: 40ch;
+  margin: 0 var(--tag-inset, 0px) 1.25rem auto;
+  text-align: left;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Fade at the bottom of the screen over the text column: text fades in as it
+   scrolls up into view. Only shown (main.js adds .is-on) while About Me is coming
+   up or pinned, so it never covers the next section. */
+.about-fade {
+  position: fixed;
+  bottom: 0;
+  left: var(--col-left, 0px);
+  width: var(--col-width, 50vw);
+  height: 15vh;
+  z-index: 1;
+  background: linear-gradient(rgba(244, 243, 239, 0), var(--bg));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.about-fade.is-on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-rule {
+    transition: none;
+  }
 }
 
 /* Leaves room above the tagline for the large name; main.js sets the exact
@@ -208,6 +316,13 @@ p {
 }
 
 .hero-photo {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  position: sticky;
+  top: var(--photo-top, 20vh);
+  transform: translateX(-3vw); /* nudged left, toward the text */
+
   display: block;
   width: 100%;
   height: auto;
@@ -247,16 +362,11 @@ p {
   margin-top: 0;
 }
 
-/* About Me: first paragraph is a large lead */
-#aboutMe .panel-body p:first-child,
+/* Lead-style intro line (ORTSOC) */
 .panel-intro {
   font-size: 1.5rem;
   line-height: 1.35;
   letter-spacing: -0.01em;
-}
-
-#aboutMe .panel-body p:first-child {
-  margin-bottom: 1.5rem;
 }
 
 .panel-intro {
@@ -341,15 +451,29 @@ footer p {
     max-width: 52%;
   }
 
-  .hero {
+  /* Phones: one column (name + tagline, photo, About Me), no sticky photo */
+  .intro {
     grid-template-columns: 1fr;
-    row-gap: 2rem;
-    align-content: center;
+  }
+
+  .hero {
+    min-height: auto;
+    padding-top: calc(var(--header-height) + 3rem);
+    padding-bottom: 2rem;
   }
 
   .hero-photo {
+    grid-column: 1;
+    grid-row: 2;
+    position: static;
+    transform: none;
     max-height: 45vh;
     object-position: top;
+    margin-bottom: 3rem;
+  }
+
+  #aboutMe {
+    grid-row: 3;
   }
 
   .panel {
@@ -366,8 +490,11 @@ footer p {
     grid-template-columns: 1fr;
   }
 
-  #aboutMe .panel-body p:first-child,
   .panel-intro {
     font-size: 1.25rem;
+  }
+
+  .about-head {
+    padding-top: 1rem;
   }
 }

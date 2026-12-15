@@ -18,6 +18,12 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   const header = document.getElementById('siteHeader');
   const heroText = document.querySelector('.hero-text') || tagline;
   const rule = document.querySelector('.name-rule');
+  const photo = document.querySelector('.hero-photo');
+  const intro = document.querySelector('.intro');
+  const about = document.getElementById('aboutMe');
+  const aboutHead = document.querySelector('.about-head');
+  const aboutText = document.querySelector('.about-text');
+  const aboutFade = document.querySelector('.about-fade');
   if (!title || !tagline) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,6 +42,16 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   function measure() {
     title.style.transform = 'none';
     tagline.style.transform = 'none';
+
+    // Photo: vertically centred (but below the header) and pinned there by CSS
+    // (sticky) while About Me scrolls beside it. The hero uses the same value as
+    // top padding, so the name lines up with the photo's top edge.
+    if (photo && intro) {
+      const headerH = header ? header.getBoundingClientRect().height : 70;
+      const photoH = photo.getBoundingClientRect().height;
+      const photoTop = Math.max(headerH + 24, (window.innerHeight - photoH) / 2);
+      intro.style.setProperty('--photo-top', `${photoTop}px`);
+    }
 
     // Docked size = the small CSS size (also what you see without JS)
     title.classList.remove('is-animated');
@@ -75,10 +91,42 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
 
     // Line the tagline's right edge up with the right end of the rule (= end of the name)
     const nameRight0 = col.left + big.width * startScale;
-    heroText.style.setProperty('--tag-inset', `${Math.max(0, col.right - nameRight0)}px`);
+    // (Set on .intro so the About Me text and rule can line up with it too.)
+    const tagInset = `${Math.max(0, col.right - nameRight0)}px`;
+    (intro || heroText).style.setProperty('--tag-inset', tagInset);
+
+    // About Me title uses the large name's on-screen size; its rule starts at the
+    // left edge of the screen like the name's.
+    if (intro) {
+      const bigFont = parseFloat(getComputedStyle(title).fontSize);
+      intro.style.setProperty('--hero-name-size', `${bigFont * startScale}px`);
+      intro.style.setProperty('--col-left', `${col.left}px`);
+    }
 
     // Tagline's resting right edge (used to keep it on the rule's right end)
     tagRight = tagline.getBoundingClientRect().right;
+
+    // About Me: size the zone the title pins in so the title lets go exactly when
+    // the last line of text reaches the bottom of the photo (when the photo lets
+    // go too, since the text is the last thing in the grid). On phones, where the
+    // photo isn't sticky, the title lets go when the text reaches it.
+    if (intro && aboutHead && aboutText) {
+      intro.style.setProperty('--zone-h', 'auto');
+      intro.style.setProperty('--text-pull', '0px');
+      const headH = aboutHead.offsetHeight;
+      const textH = aboutText.offsetHeight;
+      const headerH = header ? header.getBoundingClientRect().height : 70;
+      const headBottom = headerH + headH; // title's bottom edge while pinned
+      let target = headBottom;
+      if (photo && getComputedStyle(photo).position === 'sticky') {
+        const photoTop = parseFloat(intro.style.getPropertyValue('--photo-top')) || 0;
+        target = photoTop + photo.getBoundingClientRect().height; // photo's bottom while pinned
+      }
+      const zoneH = Math.max(headH, headBottom - target + headH + textH);
+      intro.style.setProperty('--zone-h', `${zoneH}px`);
+      intro.style.setProperty('--text-pull', `${zoneH - headH}px`);
+      intro.style.setProperty('--col-width', `${col.width}px`);
+    }
   }
 
   function update() {
@@ -111,6 +159,20 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
       rule.style.top = `${ruleTop}px`;
       rule.style.width = `${nameRight}px`;
       rule.style.transform = `scaleX(${1 - q})`;
+    }
+    // About Me rule draws in (from the right) once the section is well into
+    // view, and resets when it leaves so it draws in again next time.
+    if (about) {
+      const r = about.getBoundingClientRect();
+      about.classList.toggle('is-in', r.top < window.innerHeight * 0.65 && r.bottom > 0);
+      // Bottom fade: on while About Me's text is still coming up from the bottom
+      // of the screen; off once its last line has cleared the fade, so it never
+      // dims the next section.
+      if (aboutFade && aboutText) {
+        const fadeTop = window.innerHeight - aboutFade.offsetHeight;
+        const textBottom = aboutText.getBoundingClientRect().bottom;
+        aboutFade.classList.toggle('is-on', r.top < window.innerHeight && textBottom > fadeTop);
+      }
     }
     // Fade in the header's bottom rule once the name has fully docked
     if (header) header.classList.toggle('is-docked', p >= 1);

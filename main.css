@@ -176,18 +176,23 @@ p {
   top: var(--header-height);
   z-index: 2;
   padding-top: calc(var(--photo-top, 20vh) - var(--header-height));
-  background-color: var(--bg);
 }
 
 /* Short fade under the title: text fades out as it scrolls up under it */
-.about-head::after {
+/* Frosted glass behind the pinned title, same as the page header: text scrolling
+   up behind it is blurred. Runs out to the left edge of the screen (the photo
+   sits to the right). */
+.about-head::before {
   content: "";
   position: absolute;
-  left: 0;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--col-left, 0px));
   right: 0;
-  top: 100%;
-  height: 1.5rem;
-  background: linear-gradient(var(--bg), rgba(244, 243, 239, 0));
+  z-index: -1;
+  background-color: rgba(244, 243, 239, 0.7);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   pointer-events: none;
 }
 
@@ -310,8 +315,37 @@ p {
   to   { transform: scaleX(1); }
 }
 
+/* On load the name and tagline are uncovered left-to-right in step with the rule
+   drawing in (a clip "wipe", so it doesn't fight the transforms main.js applies
+   on scroll). `backwards` = no clip once the animation has finished. */
+.site-title {
+  animation: wipe-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards;
+}
+
+.hero-tagline {
+  animation: wipe-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s backwards;
+}
+
+@keyframes wipe-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+/* Photo rises up from below on load */
+.hero-photo {
+  animation: photo-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+}
+
+@keyframes photo-up {
+  from { transform: translate(var(--photo-x), 180px) scale(0.96); opacity: 0; }
+  to   { transform: translate(var(--photo-x), 0); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .name-rule span {
+  .name-rule span,
+  .site-title,
+  .hero-tagline,
+  .hero-photo {
     animation: none;
   }
 }
@@ -322,7 +356,8 @@ p {
   align-self: start;
   position: sticky;
   top: var(--photo-top, 20vh);
-  transform: translateX(-3vw); /* nudged left, toward the text */
+  --photo-x: -3vw;            /* nudged left, toward the text */
+  transform: translateX(var(--photo-x));
 
   display: block;
   width: 100%;
@@ -367,19 +402,22 @@ p {
   position: sticky;
   top: var(--header-height);
   z-index: 2;
-  padding: 1.5rem 0 1rem;
-  background-color: var(--bg);
+  padding: 1.5rem 0 0; /* no bottom padding: the glass ends at the bottom of the rule */
 }
 
 /* Short fade under the pinned title, like About Me */
-.projects-head::after {
+/* Frosted glass behind the pinned title, same as the page header, full width */
+.projects-head::before {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 1.5rem;
-  background: linear-gradient(var(--bg), rgba(244, 243, 239, 0));
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * max(var(--gutter), (100vw - 1280px) / 2 + var(--gutter)));
+  right: calc(-1 * max(var(--gutter), (100vw - 1280px) / 2 + var(--gutter)));
+  z-index: -1;
+  background-color: rgba(244, 243, 239, 0.7);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   pointer-events: none;
 }
 
@@ -600,7 +638,7 @@ footer p {
     grid-column: 1;
     grid-row: 2;
     position: static;
-    transform: none;
+    --photo-x: 0px;
     max-height: 45vh;
     object-position: top;
     margin-bottom: 3rem;
@@ -618,7 +656,7 @@ footer p {
     position: static;
   }
 
-  .projects-head::after {
+  .projects-head::before {
     display: none;
   }
 

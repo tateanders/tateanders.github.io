@@ -39,8 +39,18 @@
             </div>
         </section>
 
-        <img class="hero-photo" src="images/gradpic-1200.jpeg" width="800" height="1200"
-             alt="Tate Christensen in a white shirt and Oregon State Class of 2026 stole, standing under a campus archway">
+        <!-- Photo + a ticker under it that scrolls right to left forever. The ticker
+             text is written twice; the track slides by exactly one copy and loops. -->
+        <figure class="hero-photo">
+            <img src="images/gradpic-1200.jpeg" width="800" height="1200"
+                 alt="Tate Christensen in a white shirt and Oregon State Class of 2026 stole, standing under a campus archway">
+            <figcaption class="photo-ticker">
+              <span class="ticker-track">
+                <span class="ticker-copy"><span>Placeholder one</span><span>Placeholder two</span><span>Placeholder three</span><span>Placeholder four</span></span>
+                <span class="ticker-copy" aria-hidden="true"><span>Placeholder one</span><span>Placeholder two</span><span>Placeholder three</span><span>Placeholder four</span></span>
+              </span>
+            </figcaption>
+        </figure>
 
         <!-- About Me mirrors the hero: big red title + rule (pinned level with the
              photo top), text in the tagline's spot that fades in/out as it scrolls. -->
@@ -322,7 +332,7 @@
     </main>
 
     <footer>
-        <p>&copy; 2024 Tate Christensen</p>
+        <p>&copy; 2026 Tate Christensen</p>
     </footer>
 </body>
 

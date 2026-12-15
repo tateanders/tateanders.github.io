@@ -378,12 +378,53 @@ p {
   top: var(--photo-top, 20vh);
   --photo-x: -3vw;            /* nudged left, toward the text */
   transform: translateX(var(--photo-x));
+  margin: 0;
+  min-width: 0; /* don't let the ticker's long line widen the grid column */
+}
 
+.hero-photo img {
   display: block;
   width: 100%;
   height: auto;
   max-height: 62vh;
   object-fit: cover;
+}
+
+/* Ticker under the photo: one line of text scrolling right to left on a loop.
+   The track holds two identical copies, so sliding it left by half its width
+   lands exactly where it started. */
+.photo-ticker {
+  overflow: hidden;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ticker-track {
+  display: inline-flex;
+  width: max-content;
+  animation: ticker 18s linear infinite;
+}
+
+.ticker-copy span::after {
+  content: "/";
+  margin: 0 1.25em;
+  color: var(--accent);
+}
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
 }
 
 
@@ -735,9 +776,12 @@ footer p {
     grid-row: 2;
     position: static;
     --photo-x: 0px;
+    margin-bottom: 3rem;
+  }
+
+  .hero-photo img {
     max-height: 45vh;
     object-position: top;
-    margin-bottom: 3rem;
   }
 
   #aboutMe {

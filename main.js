@@ -1,4 +1,4 @@
-// Hero header: the name starts large and centered above the tagline, then glides
+// Hero header: the name starts large above the tagline (left column), then glides
 // into its docked top-left spot as you scroll. The tagline fades out along the way.
 // CSS positions the name in its docked spot; this script only applies a transform.
 
@@ -15,11 +15,12 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   const title = document.querySelector('.site-title');
   const tagline = document.querySelector('.hero-tagline');
   const header = document.getElementById('siteHeader');
+  const heroText = document.querySelector('.hero-text') || tagline;
   if (!title || !tagline) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  const GAP = 24;        // px between the centered name and the tagline
+  const GAP = 24;        // px between the large name and the tagline
   const SCROLL_RANGE = 0.5; // fraction of the screen height to finish docking
 
   // The name is rendered at its large size (.is-animated) and scaled DOWN to dock,
@@ -41,15 +42,23 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     const big = title.getBoundingClientRect();
 
     dockScale = docked.width / big.width;
-    // Centered size: full size, but shrink to fit narrow screens (never scale up)
-    startScale = Math.min(1, (window.innerWidth * 0.9) / big.width);
+    // Hero size: full size, but shrink to fit the text column (never scale up)
+    const column = heroText.getBoundingClientRect();
+    startScale = Math.min(1, column.width / big.width);
 
-    const tag = tagline.getBoundingClientRect();
-    const taglineTop = tag.top + window.scrollY; // position at scroll 0
+    // Reserve exactly enough room above the tagline for the large name
+    heroText.style.setProperty('--name-space', `${big.height * startScale + GAP}px`);
 
-    // transform-origin is top left, so translate moves the top-left corner
-    startX = window.innerWidth / 2 - (big.width * startScale) / 2 - big.left;
-    startY = taglineTop - GAP - big.height * startScale - big.top;
+    // transform-origin is top left, so translate moves the top-left corner.
+    // Put the name at the top-left of the text column, which is level with the
+    // top of the photo. (Measured after --name-space is applied.)
+    const col = heroText.getBoundingClientRect();
+    const colTop = col.top + window.scrollY; // position at scroll 0
+    startX = col.left - big.left;
+    // Nudge up by the small space above the capitals (~0.1em in Helvetica at
+    // line-height 1) so the tops of the letters sit flush with the photo.
+    const capOffset = big.height * startScale * 0.1;
+    startY = colTop - big.top - capOffset;
   }
 
   function update() {

@@ -102,6 +102,7 @@ p {
   letter-spacing: -0.03em;
   line-height: 1;
   white-space: nowrap;
+  color: var(--accent);
   transform-origin: top left;
 }
 
@@ -137,25 +138,47 @@ p {
 
 
 /* ----- Hero ----- */
-/* First screen: tagline sits just below center; the name is placed above it by JS */
+/* First screen: text column on the left, photo on the right. Both columns start at
+   the same top edge, and JS places the large name on that edge (level with the photo
+   top). Same max-width/gutters as the sections so edges line up. */
 .hero {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  column-gap: 4vw;
+  align-items: start;
+  align-content: center;
+
   min-height: 100vh;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--header-height) var(--gutter) 2rem;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 9rem var(--gutter) 0;
 }
 
+/* Leaves room above the tagline for the large name; main.js sets the exact
+   amount (--name-space) from the name's measured height. */
+.hero-text {
+  padding-top: var(--name-space, 7rem);
+}
+
+/* Right-aligned, pushed to the right edge of the text column */
 .hero-tagline {
-  margin: 0 auto;
+  margin: 0 0 0 auto;
   max-width: 40ch;
-  text-align: center;
+  text-align: right;
   font-size: 1.25rem;
   font-weight: 400;
   line-height: 1.4;
   color: var(--muted);
   will-change: opacity;
+}
+
+.hero-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  object-fit: cover;
 }
 
 
@@ -281,6 +304,17 @@ footer p {
     letter-spacing: 0;
     gap: 0.15rem 0.8rem;
     max-width: 52%;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    row-gap: 2rem;
+    align-content: center;
+  }
+
+  .hero-photo {
+    max-height: 45vh;
+    object-position: top;
   }
 
   .panel {

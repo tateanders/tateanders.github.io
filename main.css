@@ -379,14 +379,24 @@ p {
 }
 
 /* Sub-groups inside a section (Web Development, ORTSOC, Coursework, ...) */
+/* Group headings (Web Development, ORTSOC, ...): a heavy line closing off the
+   previous group, then the group's name starting the next one. Small gap above
+   the name, larger gap below it. */
 .group-title {
-  margin: 3.5rem 0 1.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--ink);
-  font-size: 0.8rem;
+  margin: 0.5rem 0 0;
+  padding: 1.25rem 0 1.75rem;
+  border-top: 3px solid var(--ink); /* heavier than item rules = a group break */
+  font-size: 2.25rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* A group that starts right under the header doesn't need a second line */
+.projects-head + .group-title {
+  margin-top: 0;
+  padding-top: 1.75rem;
+  border-top: 0; /* the header's own line already sits above it */
 }
 
 
@@ -429,6 +439,10 @@ p {
   letter-spacing: -0.03em;
   line-height: 1;
   color: var(--accent);
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+  min-width: 0;
   transform: translateX(-40vw); /* slides in from the left */
   opacity: 0;
   transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s ease;
@@ -437,6 +451,55 @@ p {
 .projects.is-in .projects-title {
   transform: none;
   opacity: 1;
+}
+
+/* Current group name after the title, smaller and black ("/ Web Development").
+   main.js swaps the text as you scroll between groups: fade/slide out, change,
+   fade/slide back in. */
+.projects-sub {
+  display: inline-block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: 0.3em;
+  padding-left: 0.1em; /* room for the slash, which overhangs to the left */
+  font-size: 0.32em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(0.35em);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.projects-sub::before {
+  content: "/ ";
+  color: var(--muted);
+}
+
+.projects-sub:empty {
+  display: none;
+}
+
+/* Direction-aware swap. Scrolling down: old name exits upward, new one rises in
+   from below (the default hidden position). Scrolling up: the reverse. */
+.projects-sub.from-above {
+  transform: translateY(-0.35em);
+}
+
+.projects-sub.is-out-up {
+  opacity: 0;
+  transform: translateY(-0.35em);
+}
+
+.projects-sub.is-out-down {
+  opacity: 0;
+  transform: translateY(0.35em);
+}
+
+.projects-sub.is-on {
+  opacity: 1;
+  transform: none;
 }
 
 /* Rule under the title: from the first "P" to the right edge of the screen,
@@ -464,7 +527,7 @@ p {
 }
 
 .project-title {
-  margin: 0 0 1rem;
+  margin: -0.1em 0 1rem; /* cap nudge: title letters line up with the image top */
   font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -540,9 +603,20 @@ p {
   color: var(--muted);
 }
 
-/* Text starts level with the top of the image (below the project title) */
-.project-text {
-  padding-top: calc(1.75rem * 1.1 + 1rem);
+/* Bullet text from the docx: each description line gets a hanging "-" */
+.project-text p,
+.item p,
+.panel-intro {
+  position: relative;
+  padding-left: 1em;
+}
+
+.project-text p::before,
+.item p::before,
+.panel-intro::before {
+  content: "-";
+  position: absolute;
+  left: 0;
 }
 
 .project-text p {
@@ -580,6 +654,7 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .projects-title,
   .projects-rule,
+  .projects-sub,
   .project-side,
   .project-text,
   .item {
@@ -660,6 +735,20 @@ footer p {
     display: none;
   }
 
+  /* Header isn't pinned on phones: show group names in the content instead */
+  .projects-sub {
+    display: none;
+  }
+
+  .group-title {
+    padding: 1rem 0 1.25rem;
+    font-size: 1.6rem;
+  }
+
+  .projects-head + .group-title {
+    padding-top: 1.5rem;
+  }
+
   .projects-title {
     font-size: 2.5rem;
   }
@@ -668,10 +757,6 @@ footer p {
     grid-template-columns: 1fr;
     row-gap: 1.25rem;
     padding: 2.5rem 0;
-  }
-
-  .project-text {
-    padding-top: 0;
   }
 
   .item-grid {

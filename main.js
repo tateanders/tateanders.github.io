@@ -25,6 +25,14 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   const aboutText = document.querySelector('.about-text');
   const aboutFade = document.querySelector('.about-fade');
   const featureSections = document.querySelectorAll('.projects');
+  // Sections with groups: show the current group's name after the big title
+  const groupedSections = [...featureSections].map((sec) => ({
+    head: sec.querySelector('.projects-head'),
+    sub: sec.querySelector('.projects-sub'),
+    groups: [...sec.querySelectorAll('.group-title')],
+    current: null,
+    timer: 0,
+  })).filter((g) => g.head && g.sub && g.groups.length);
   const projectRows = document.querySelectorAll('.project, .item');
   if (!title || !tagline) return;
 
@@ -38,6 +46,7 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   let dockScale = 1, startScale = 1, startX = 0, startY = 0;
   let bigLeft = 0, bigTop = 0, bigWidth = 0, ruleOffset = 0, tagRight = 0;
   let ticking = false;
+  let lastScrollY = window.scrollY;
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -134,6 +143,8 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
 
   function update() {
     ticking = false;
+    const scrollingUp = window.scrollY < lastScrollY;
+    lastScrollY = window.scrollY;
     let p = clamp(window.scrollY / (window.innerHeight * SCROLL_RANGE), 0, 1);
     if (reduceMotion.matches) p = p >= 0.5 ? 1 : 0; // jump instead of glide
 
@@ -183,6 +194,33 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     featureSections.forEach((sec) => {
       const sr = sec.getBoundingClientRect();
       sec.classList.toggle('is-in', sr.top < window.innerHeight * 0.8 && sr.bottom > 0);
+    });
+    // Group name in the title: the last group whose "/ Name" heading has scrolled
+    // up under the pinned header (so the name hands off from the page into the
+    // header). Swap with a quick fade/slide when it changes.
+    groupedSections.forEach((g) => {
+      const line = g.head.getBoundingClientRect().bottom;
+      let name = '';
+      g.groups.forEach((gt) => {
+        if (gt.getBoundingClientRect().bottom <= line + 4) name = gt.textContent.trim();
+      });
+      if (name === g.current) return;
+      g.current = name;
+      // Old name slides out (up when scrolling down, down when scrolling up)...
+      g.sub.classList.remove('is-on', 'is-out-up', 'is-out-down');
+      if (g.sub.textContent) g.sub.classList.add(scrollingUp ? 'is-out-down' : 'is-out-up');
+      clearTimeout(g.timer);
+      g.timer = setTimeout(() => {
+        // ...then jump (without animating) to the opposite side, swap the text,
+        // and slide the new name in (from below going down, from above going up).
+        g.sub.style.transition = 'none';
+        g.sub.classList.remove('is-out-up', 'is-out-down');
+        g.sub.classList.toggle('from-above', scrollingUp);
+        g.sub.textContent = name;
+        void g.sub.offsetWidth; // apply the jump before re-enabling the transition
+        g.sub.style.transition = '';
+        if (name) g.sub.classList.add('is-on');
+      }, g.sub.textContent ? 200 : 0);
     });
     projectRows.forEach((row) => {
       row.classList.toggle('is-in', row.getBoundingClientRect().top < window.innerHeight * 0.85);

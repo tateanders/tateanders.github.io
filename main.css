@@ -393,23 +393,170 @@ p {
 /* Ticker under the photo: one line of text scrolling right to left on a loop.
    The track holds two identical copies, so sliding it left by half its width
    lands exactly where it started. */
-.photo-ticker {
-  overflow: hidden;
+/* Holds the ticker and the contact panel that drops down from it */
+.ticker-wrap {
+  position: relative;
   margin-top: 0.75rem;
+}
+
+/* The ticker is a button: clicking it opens the contact panel. Button
+   defaults are reset so it looks like the plain ruled line it was. */
+.photo-ticker {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  margin: 0;
   padding: 0.5rem 0;
+  border: 0;
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
+  background: none;
+  color: var(--ink);
+  font: inherit;
   font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  text-align: left;
+  white-space: nowrap;   /* addresses stay lowercase; they read badly in caps */
+  cursor: pointer;
+}
+
+.photo-ticker:hover,
+.photo-ticker[aria-expanded="true"] {
+  color: var(--accent);
+}
+
+.photo-ticker:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .ticker-track {
   display: inline-flex;
   width: max-content;
-  animation: ticker 18s linear infinite;
+  /* Duration scales with the text length; 32s keeps the contact line readable */
+  animation: ticker 32s linear infinite;
+}
+
+/* Contact panel: opens upward over the bottom of the photo, one ruled row per
+   contact. Upward because the photo is sticky, so a panel hanging below it
+   could sit past the bottom of the screen with no way to scroll to it. */
+.contact-panel {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-color: var(--bg);
+  border: 1px solid var(--ink);
+  border-bottom: 0;
+  font-size: 0.8rem;
+}
+
+.contact-panel[hidden] {
+  display: none;
+}
+
+.contact-panel li {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) auto;  /* icon, address, copy */
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+}
+
+.contact-panel li + li {
+  border-top: 1px solid rgba(17, 17, 17, 0.15);
+}
+
+/* One icon per contact: brand marks from Simple Icons, mail and phone from
+   Material Icons (Apache 2.0), all single color so they read as one set. */
+.contact-icon {
+  width: 1rem;
+  height: 1rem;
+  fill: var(--ink);
+}
+
+.contact-panel li:hover .contact-icon {
+  fill: var(--accent);
+}
+
+.contact-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.contact-value:hover,
+.contact-value:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* Icon-only copy button: overlapping squares, swapped for a check after a copy */
+.contact-copy {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.contact-copy svg {
+  grid-area: 1 / 1;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.contact-copy:hover,
+.contact-copy:focus-visible {
+  color: var(--accent);
+}
+
+.contact-copy:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+.contact-copy .icon-check,
+.contact-copy.is-copied .icon-copy {
+  display: none;
+}
+
+.contact-copy.is-copied .icon-check {
+  display: block;
+  color: var(--accent);
+}
+
+/* Screen-reader-only text (the ticker button's accessible name) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Brand marks in front of the GitHub/LinkedIn/Handshake items. currentColor
+   so they turn red along with the text when the ticker is hovered or open. */
+.ticker-icon {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.45em;
+  vertical-align: -0.17em;
+  fill: currentColor;
 }
 
 .ticker-copy span::after {

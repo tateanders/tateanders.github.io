@@ -250,6 +250,67 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     });
   }
 
+  // Contact ticker: clicking it toggles a panel of links with Copy buttons.
+  // The ticker keeps scrolling the whole time; only the panel opens and closes.
+  const tickerButton = document.querySelector('.photo-ticker');
+  const contactPanel = document.getElementById('contactPanel');
+  if (tickerButton && contactPanel) {
+    const setOpen = (open) => {
+      contactPanel.hidden = !open;
+      tickerButton.setAttribute('aria-expanded', String(open));
+    };
+
+    tickerButton.addEventListener('click', () => setOpen(contactPanel.hidden));
+
+    // Close on a click anywhere outside the ticker and panel, or on Escape
+    document.addEventListener('click', (e) => {
+      if (!contactPanel.hidden && !e.target.closest('.ticker-wrap')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !contactPanel.hidden) {
+        setOpen(false);
+        tickerButton.focus();
+      }
+    });
+
+    // The Clipboard API needs a secure context (https), so fall back to a
+    // hidden textarea + execCommand for anything else (e.g. opening the file locally)
+    const copyText = async (text) => {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      if (!ok) throw new Error('copy failed');
+    };
+
+    contactPanel.querySelectorAll('.contact-copy').forEach((button) => {
+      button.addEventListener('click', async () => {
+        // The icon swaps to a check for a moment; the tooltip says what happened
+        try {
+          await copyText(button.dataset.copy);
+          button.classList.add('is-copied');
+          button.title = 'Copied';
+        } catch {
+          button.title = 'Copy failed';
+        }
+        clearTimeout(button.resetTimer);
+        button.resetTimer = setTimeout(() => {
+          button.classList.remove('is-copied');
+          button.title = 'Copy';
+        }, 1500);
+      });
+    });
+  }
+
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', refresh);
   reduceMotion.addEventListener('change', update);

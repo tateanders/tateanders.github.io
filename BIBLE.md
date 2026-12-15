@@ -27,7 +27,11 @@ Tate Christensen's portfolio. It's a static site of plain HTML, CSS and JS for G
   - The photo is sticky at `--photo-top`.
   - The About Me title pins beside it. JS sizes `--zone-h` and `--text-pull` so the title and the photo release at the same moment.
   - About Me text fades in at the bottom of the screen (`.about-fade`) and out under the title.
-- **Photo ticker:** it scrolls right to left on a loop. It holds **two identical text copies** (the second is `aria-hidden`) and the track moves −50%. Edit both copies together. It currently has placeholder text.
+- **Photo ticker:** it scrolls right to left on a loop and never pauses. It holds **two identical text copies** and the track moves −50%. Edit both copies together. It shows Tate's contact info as plain text: github.com/tateanders, linkedin.com/in/tateanders, joinhandshake.com/profiles/tateanders, email and phone (`+1 (801) 696-1554`), all lowercase. Every item has the same icon as its panel row (`.ticker-icon`), in both copies. The duration (32s) has to grow if the text gets longer.
+  - The ticker is a `button.photo-ticker` inside `figcaption.ticker-wrap`. Clicking it toggles `#contactPanel`, a list with one row per contact: an icon (GitHub, LinkedIn and Handshake marks from Simple Icons, mail and phone from Material Icons under Apache 2.0, all inlined as single-color SVG), a link, and an icon-only copy button (`data-copy` holds the copied text, `aria-label` names it). The copy icon swaps to a red check for 1.5s after a copy.
+  - The panel opens **upward** over the bottom of the photo, because the photo is sticky and a panel hanging below it could end up off screen with no way to scroll to it.
+  - main.js closes it on an outside click or Escape. Copy uses the Clipboard API, with an `execCommand` fallback outside https. Copying fails in headless Chrome for scripted clicks, so test copying in a real browser.
+  - When you change a contact, update the ticker text in both copies and the panel row (link and `data-copy`).
 - **Big sections** (`section.projects`: Personal Projects, Computer Science, Cybersecurity):
   - A pinned `.projects-head` with a big red title that slides in from the left.
   - A rule that draws from the right and stops at the first letter.
@@ -66,7 +70,7 @@ Tate Christensen's portfolio. It's a static site of plain HTML, CSS and JS for G
 - Remove `<meta name="robots" content="noindex">` before launch.
 - The footer says © 2024.
 - Phishing Report Site: the first bullet is Tate's original. It says "REACT-based", but the code is plain HTML and JS with an Express backend. The second paragraph is Claude's standalone draft for Tate to rewrite in his own words. It assumes ORTSOC is a security operations center (SOC), which Tate hasn't confirmed.
-- The ticker text is a placeholder.
+- The Handshake link guesses the URL `app.joinhandshake.com/profiles/tateanders`. Check that it works.
 - `cs_340-main/` and `CS428_Phishing_Project-main/` are temporary copies of class repos, kept only for the screenshots. Delete them, and don't commit them.
 - The unused original images could be deleted or left out of commits.
 - This file is served publicly if it's deployed. Delete it or add it to `.gitignore` if that matters.

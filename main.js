@@ -1,5 +1,6 @@
 // Hero header: the name starts large above the tagline (left column), then glides
-// into its docked top-left spot as you scroll. The tagline fades out along the way.
+// into its docked top-left spot as you scroll. The rule under the name retracts to
+// the left, and the tagline slides off to the left along with it.
 // CSS positions the name in its docked spot; this script only applies a transform.
 
 // Always open at the top of the page: don't restore the last scroll position on
@@ -16,22 +17,25 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   const tagline = document.querySelector('.hero-tagline');
   const header = document.getElementById('siteHeader');
   const heroText = document.querySelector('.hero-text') || tagline;
+  const rule = document.querySelector('.name-rule');
   if (!title || !tagline) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  const GAP = 24;        // px between the large name and the tagline
+  const GAP = 30;        // px between the large name and the tagline (the rule sits in here)
   const SCROLL_RANGE = 0.5; // fraction of the screen height to finish docking
 
   // The name is rendered at its large size (.is-animated) and scaled DOWN to dock,
   // because scaling text up makes it look pixelated.
   let dockScale = 1, startScale = 1, startX = 0, startY = 0;
+  let bigLeft = 0, bigTop = 0, bigWidth = 0, ruleOffset = 0, tagRight = 0;
   let ticking = false;
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   function measure() {
     title.style.transform = 'none';
+    tagline.style.transform = 'none';
 
     // Docked size = the small CSS size (also what you see without JS)
     title.classList.remove('is-animated');
@@ -59,6 +63,22 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     // line-height 1) so the tops of the letters sit flush with the photo.
     const capOffset = big.height * startScale * 0.1;
     startY = colTop - big.top - capOffset;
+
+    // Rule: centred in the space between the bottom of the letters and the
+    // tagline. Stored as a distance below the name's top (at hero size) so it can
+    // follow the name as it moves and shrinks.
+    bigLeft = big.left; bigTop = big.top; bigWidth = big.width;
+    const nameH = big.height * startScale;
+    const letterBottom = nameH * 0.9 - capOffset; // ~baseline of the caps
+    const tagTop = nameH + GAP + capOffset;
+    ruleOffset = (letterBottom + tagTop) / 2 - 1.5;
+
+    // Line the tagline's right edge up with the right end of the rule (= end of the name)
+    const nameRight0 = col.left + big.width * startScale;
+    heroText.style.setProperty('--tag-inset', `${Math.max(0, col.right - nameRight0)}px`);
+
+    // Tagline's resting right edge (used to keep it on the rule's right end)
+    tagRight = tagline.getBoundingClientRect().right;
   }
 
   function update() {
@@ -69,7 +89,29 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     const k = 1 - p; // 1 = centered, 0 = docked
     const s = dockScale + (startScale - dockScale) * k;
     title.style.transform = `translate(${startX * k}px, ${startY * k}px) scale(${s})`;
-    tagline.style.opacity = String(1 - clamp(p * 1.6, 0, 1));
+    // Name rule + tagline: the rule stays tucked under the name (left edge of the
+    // screen to the end of the name) and retracts from right to left; the tagline
+    // slides left with it, both gone a bit past halfway through the glide.
+    // Everything reverses when scrolling back up.
+    const q = clamp(p * 1.8, 0, 1);
+    const nameTop = bigTop + startY * k;
+    const ruleTop = nameTop + ruleOffset * (s / startScale);
+    const ruleTop0 = bigTop + startY + ruleOffset; // where the rule sits at the top of the page
+    // Keep the tagline glued under the rule (cancel the page scroll and follow the
+    // rule instead) while it slides off to the left.
+    // Horizontally, keep the tagline's right edge on the rule's right end.
+    const nameRight = bigLeft + startX * k + bigWidth * s;
+    const ruleRight = nameRight * (1 - q);
+    // scrollY goes negative during pull-to-refresh / overscroll bounce; ignore
+    // that so the tagline bounces down with the header and rule instead of
+    // being pushed back up.
+    const tagDy = (ruleTop - ruleTop0) + Math.max(0, window.scrollY);
+    tagline.style.transform = `translate(${ruleRight - tagRight}px, ${tagDy}px)`;
+    if (rule) {
+      rule.style.top = `${ruleTop}px`;
+      rule.style.width = `${nameRight}px`;
+      rule.style.transform = `scaleX(${1 - q})`;
+    }
     // Fade in the header's bottom rule once the name has fully docked
     if (header) header.classList.toggle('is-docked', p >= 1);
   }

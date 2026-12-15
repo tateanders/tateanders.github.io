@@ -161,16 +161,50 @@ p {
   padding-top: var(--name-space, 7rem);
 }
 
-/* Right-aligned, pushed to the right edge of the text column */
+/* Right-aligned so its right edge lines up with the end of the rule/name;
+   main.js sets --tag-inset (distance from the column's right edge to the name's end). */
 .hero-tagline {
-  margin: 0 0 0 auto;
+  margin: 0 var(--tag-inset, 0px) 0 auto;
   max-width: 40ch;
   text-align: right;
   font-size: 1.25rem;
   font-weight: 400;
   line-height: 1.4;
   color: var(--muted);
-  will-change: opacity;
+  will-change: transform;
+}
+
+/* Rule under the large name, from the left edge of the screen to the end of
+   "Christensen". It's fixed like the name: main.js keeps it under the name as the
+   name glides, and retracts it toward the left on scroll (outer element). The
+   inner span plays the one-time draw-in from the left. */
+.name-rule {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 3px;
+  transform-origin: left center; /* retracts from right to left on scroll */
+  pointer-events: none;
+}
+
+.name-rule span {
+  display: block;
+  height: 100%;
+  background-color: var(--ink);
+  transform-origin: left center;
+  animation: rule-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+}
+
+@keyframes rule-in {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name-rule span {
+    animation: none;
+  }
 }
 
 .hero-photo {
@@ -180,6 +214,7 @@ p {
   max-height: 62vh;
   object-fit: cover;
 }
+
 
 
 /* ----- Sections ----- */

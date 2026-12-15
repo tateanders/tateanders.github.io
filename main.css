@@ -832,8 +832,7 @@ p {
 .project-media--phones img {
   width: 30%;
   height: auto;
-  border: 1px solid var(--ink);
-  border-radius: 10px;
+  border: 1px solid var(--ink);  /* square corners, matching the screenshots */
 }
 
 .project-media--logo img {

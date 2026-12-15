@@ -13,7 +13,7 @@ Tate Christensen's portfolio. It's a static site of plain HTML, CSS and JS for G
   - `ClauseVault.jpeg` and `PhishingDashboard.png`: headless Chrome captures at 1280×960. ClauseVault is the static `ClauseVault/Clauses.html` page from the class repo. The phishing dashboard was rendered from a scratchpad copy of its frontend, with `fetch` stubbed to return the seed rows from `PhishingEmailDB.sql`, because the real backend needs MySQL.
   - `debian-openlogo.svg`: Debian's Open Use Logo from debian.org. It is **not public domain**: it's © 1999 Software in the Public Interest, Inc., under LGPLv3+ or CC BY-SA 3.0, so the credit caption under it has to stay.
 - `old-assignment-notes.html`: archived notes from the old class assignment. Nothing links to it on purpose, so don't delete it or link it.
-- `resume.pdf`: the nav links to it, but **the file doesn't exist yet**.
+- `assets/TateChristensen-Resume.pdf`: the resume. The nav's Resume link downloads it (`download` attribute). Replace the file under the same name to update it.
 
 ## Page structure and behavior
 - **Header:** the nav is fixed at the top right and is text only. `.site-title` ("Tate Christensen", red) is fixed and is a link that scrolls to the top when clicked.
@@ -66,7 +66,6 @@ Tate Christensen's portfolio. It's a static site of plain HTML, CSS and JS for G
 - Motion can't be verified in headless. Tell Tate to check it in a real browser.
 
 ## Open items
-- `resume.pdf` is missing.
 - Remove `<meta name="robots" content="noindex">` before launch.
 - The footer says © 2024.
 - Phishing Report Site: the first bullet is Tate's original. It says "REACT-based", but the code is plain HTML and JS with an Express backend. The second paragraph is Claude's standalone draft for Tate to rewrite in his own words. It assumes ORTSOC is a security operations center (SOC), which Tate hasn't confirmed.

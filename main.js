@@ -24,8 +24,8 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   const aboutHead = document.querySelector('.about-head');
   const aboutText = document.querySelector('.about-text');
   const aboutFade = document.querySelector('.about-fade');
-  const projects = document.getElementById('personalProjects');
-  const projectRows = document.querySelectorAll('.project');
+  const featureSections = document.querySelectorAll('.projects');
+  const projectRows = document.querySelectorAll('.project, .item');
   if (!title || !tagline) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -177,13 +177,13 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
         aboutFade.classList.toggle('is-on', r.top < window.innerHeight && textBottom > fadeTop);
       }
     }
-    // Personal Projects: title slides in from the right once the section is on
-    // screen; each project animates in as it comes up. Both reset when scrolled
-    // back out below so they replay.
-    if (projects) {
-      const pr = projects.getBoundingClientRect();
-      projects.classList.toggle('is-in', pr.top < window.innerHeight * 0.8 && pr.bottom > 0);
-    }
+    // Personal Projects / Computer Science / Cybersecurity: the big title slides in
+    // (and its rule draws in) once the section is on screen; each item animates in
+    // as it comes up. Both reset when scrolled back out below so they replay.
+    featureSections.forEach((sec) => {
+      const sr = sec.getBoundingClientRect();
+      sec.classList.toggle('is-in', sr.top < window.innerHeight * 0.8 && sr.bottom > 0);
+    });
     projectRows.forEach((row) => {
       row.classList.toggle('is-in', row.getBoundingClientRect().top < window.innerHeight * 0.85);
     });

@@ -14,7 +14,7 @@
 
   --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --gutter: 5vw;      /* outer page margin */
-  --title-docked: 1.25rem; /* name size in the header */
+  --title-docked: 1.6rem; /* name size in the header */
 }
 
 
@@ -333,45 +333,14 @@ p {
 
 
 
-/* ----- Sections ----- */
-/* Each section: heavy rule on top, label column on the left, content on the right */
-.panel {
-  display: grid;
-  grid-template-columns: 1fr 3fr;
-  column-gap: 4vw;
-  align-items: start;
-
-  border-top: 6px solid var(--ink);
-  padding: 1.5rem 0 5rem;
-  scroll-margin-top: var(--header-height); /* nav jumps land just under the header */
-}
-
-/* Section label: red uppercase title; follows you down the section */
-.panel h2 {
-  position: sticky;
-  top: calc(var(--header-height) + 1.5rem);
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-  color: var(--accent);
-}
-
-.panel-body > :first-child {
-  margin-top: 0;
-}
-
+/* ----- Section sub-headings (shared by Computer Science / Cybersecurity) ----- */
 /* Lead-style intro line (ORTSOC) */
 .panel-intro {
+  margin: 0 0 1rem;
+  max-width: 60ch;
   font-size: 1.5rem;
   line-height: 1.35;
   letter-spacing: -0.01em;
-}
-
-.panel-intro {
-  margin: 0 0 2rem;
 }
 
 /* Sub-groups inside a section (Web Development, ORTSOC, Coursework, ...) */
@@ -385,14 +354,10 @@ p {
   letter-spacing: 0.1em;
 }
 
-.panel-body > .group-title:first-child {
-  margin-top: 0;
-}
 
-
-/* ----- Personal Projects ----- */
-/* Empty space after About Me, then a big pinned title (slides in from the right)
-   with project rows scrolling beneath it. */
+/* ----- Big sections: Personal Projects, Computer Science, Cybersecurity ----- */
+/* Empty space before each, then a big pinned title (slides in from the left, rule
+   draws in from the right) with item rows scrolling beneath it. */
 .projects {
   margin-top: 30vh;
   scroll-margin-top: var(--header-height);
@@ -468,6 +433,57 @@ p {
   line-height: 1.1;
 }
 
+/* Compact two-column grid for items without photos (courses, ORTSOC rotations):
+   name above text, thin rule on top. */
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 4vw;
+  padding: 1.5rem 0 3rem;
+}
+
+.item {
+  border-top: 1px solid var(--ink);
+  padding-top: 1rem;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s ease;
+}
+
+/* Right-hand column arrives a moment after the left */
+.item:nth-child(even) {
+  transition-delay: 0.1s;
+}
+
+.item.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.item-title {
+  margin: 0 0 0.6rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.item p {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.item p:last-child {
+  margin-bottom: 0;
+}
+
+/* Less space between a group label (or the ORTSOC intro) and its first item */
+.group-title + .project-list > .project:first-child,
+.panel-intro + .project-list > .project:first-child {
+  padding-top: 1.5rem;
+}
+
 /* Placeholder until real screenshots are added (swap the div for an <img>) */
 .project-media {
   aspect-ratio: 4 / 3;
@@ -527,41 +543,12 @@ p {
   .projects-title,
   .projects-rule,
   .project-side,
-  .project-text {
+  .project-text,
+  .item {
     transform: none;
     opacity: 1;
     transition: none;
   }
-}
-
-
-/* ----- Items (courses / rotations) ----- */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.5rem;
-}
-
-.card {
-  border-top: 1px solid var(--ink);
-  padding-top: 1rem;
-}
-
-.card h4 {
-  margin: 0 0 0.75rem;
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.card p {
-  margin: 0 0 0.75rem;
-  font-size: 0.95rem;
-}
-
-.card p:last-child {
-  margin-bottom: 0;
 }
 
 
@@ -571,6 +558,7 @@ footer {
 }
 
 footer p {
+  max-width: none;
   margin: 0;
   padding-top: 1rem;
   border-top: 6px solid var(--ink);
@@ -584,7 +572,7 @@ footer p {
 @media (max-width: 600px) {
   :root {
     --gutter: 1rem;
-    --title-docked: 1.1rem;
+    --title-docked: 1.2rem;
   }
 
   /* Uppercase + tracking is too wide for a phone; keep it compact so it fits the strip */
@@ -622,20 +610,6 @@ footer p {
     grid-row: 3;
   }
 
-  .panel {
-    grid-template-columns: 1fr;
-    row-gap: 1.5rem;
-    padding-bottom: 3.5rem;
-  }
-
-  .panel h2 {
-    position: static;
-  }
-
-  .card-grid {
-    grid-template-columns: 1fr;
-  }
-
   .projects {
     margin-top: 15vh;
   }
@@ -660,6 +634,10 @@ footer p {
 
   .project-text {
     padding-top: 0;
+  }
+
+  .item-grid {
+    grid-template-columns: 1fr;
   }
 
   .panel-intro {

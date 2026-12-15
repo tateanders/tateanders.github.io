@@ -24,6 +24,8 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   const aboutHead = document.querySelector('.about-head');
   const aboutText = document.querySelector('.about-text');
   const aboutFade = document.querySelector('.about-fade');
+  const projects = document.getElementById('personalProjects');
+  const projectRows = document.querySelectorAll('.project');
   if (!title || !tagline) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -99,7 +101,8 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     // left edge of the screen like the name's.
     if (intro) {
       const bigFont = parseFloat(getComputedStyle(title).fontSize);
-      intro.style.setProperty('--hero-name-size', `${bigFont * startScale}px`);
+      // On the root so titles outside .intro (Personal Projects) can use it too
+      document.documentElement.style.setProperty('--hero-name-size', `${bigFont * startScale}px`);
       intro.style.setProperty('--col-left', `${col.left}px`);
     }
 
@@ -174,6 +177,16 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
         aboutFade.classList.toggle('is-on', r.top < window.innerHeight && textBottom > fadeTop);
       }
     }
+    // Personal Projects: title slides in from the right once the section is on
+    // screen; each project animates in as it comes up. Both reset when scrolled
+    // back out below so they replay.
+    if (projects) {
+      const pr = projects.getBoundingClientRect();
+      projects.classList.toggle('is-in', pr.top < window.innerHeight * 0.8 && pr.bottom > 0);
+    }
+    projectRows.forEach((row) => {
+      row.classList.toggle('is-in', row.getBoundingClientRect().top < window.innerHeight * 0.85);
+    });
     // Fade in the header's bottom rule once the name has fully docked
     if (header) header.classList.toggle('is-docked', p >= 1);
   }

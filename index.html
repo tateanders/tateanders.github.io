@@ -83,22 +83,35 @@
     <div class="name-rule" aria-hidden="true"><span></span></div>
 
     <main>
-        <section class="panel" id="personalProjects">
-            <h2>Personal Projects</h2>
-            <div class="panel-body">
-                <div class="card-grid">
-                    <article class="card">
-                        <h4>ADHDplication</h4>
+        <!-- Personal Projects: big title slides in from the right and pins; each project
+             animates in (title + image on the left, text on the right). See main.js. -->
+        <section class="projects" id="personalProjects">
+            <div class="projects-head">
+                <h2 class="projects-title">Personal Projects</h2>
+                <div class="projects-rule" aria-hidden="true"></div>
+            </div>
+            <div class="project-list">
+                <article class="project">
+                    <div class="project-side">
+                        <h3 class="project-title">ADHDplication</h3>
+                        <div class="project-media" aria-hidden="true"><span>Image coming soon</span></div>
+                    </div>
+                    <div class="project-text">
                         <p>
                             This is an ongoing project I started building for the Apple Swift student challenge. The goal is to eliminate as much
                             friction as possible when planning out tasks and scheduled events while providing useful tools to help individuals with
                             ADHD function at a higher level. This is done through strategically limiting buried menus and simplifying the UI while
                             gamifying the whole process to make it more enjoyable.
                         </p>
-                    </article>
+                    </div>
+                </article>
 
-                    <article class="card">
-                        <h4>Music Manager</h4>
+                <article class="project">
+                    <div class="project-side">
+                        <h3 class="project-title">Music Manager</h3>
+                        <div class="project-media" aria-hidden="true"><span>Image coming soon</span></div>
+                    </div>
+                    <div class="project-text">
                         <p>
                             When learning how to DJ, I noticed how frustrating it could be to organize a music library with thousands of songs. You set
                             up folders with different genres, load those into Serato crates, then if you want to move songs between folders or use your
@@ -113,10 +126,15 @@
                             I also added a feature that uses Blake2B hashing to find any duplicate mp3 files across the user’s library and show where
                             each copy is located.
                         </p>
-                    </article>
+                    </div>
+                </article>
 
-                    <article class="card">
-                        <h4>Debian Home Lab</h4>
+                <article class="project">
+                    <div class="project-side">
+                        <h3 class="project-title">Debian Home Lab</h3>
+                        <div class="project-media" aria-hidden="true"><span>Image coming soon</span></div>
+                    </div>
+                    <div class="project-text">
                         <p>
                             Building a hardened Debian 13 home server with key-only SSH, a default-deny UFW firewall, and automatic security updates,
                             all managed remotely over SSH and Tailscale. Found and fixed two firewall bypasses where Docker and Tailscale added
@@ -128,8 +146,9 @@
                             Wrote a rebuild guide and decision log, including root-causing a boot failure to a stale bootloader left over from a
                             previous OS install.
                         </p>
-                    </article>
-                </div>
+                    </div>
+                </article>
+
             </div>
         </section>
 

@@ -14,6 +14,7 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
 (function () {
   const title = document.querySelector('.site-title');
   const tagline = document.querySelector('.hero-tagline');
+  const header = document.getElementById('siteHeader');
   if (!title || !tagline) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -60,6 +61,8 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     const s = dockScale + (startScale - dockScale) * k;
     title.style.transform = `translate(${startX * k}px, ${startY * k}px) scale(${s})`;
     tagline.style.opacity = String(1 - clamp(p * 1.6, 0, 1));
+    // Fade in the header's bottom rule once the name has fully docked
+    if (header) header.classList.toggle('is-docked', p >= 1);
   }
 
   function onScroll() {

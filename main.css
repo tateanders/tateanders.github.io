@@ -449,8 +449,9 @@ p {
 .ticker-track {
   display: inline-flex;
   width: max-content;
-  /* Duration scales with the text length; 32s keeps the contact line readable */
-  animation: ticker 32s linear infinite;
+  /* Duration scales with the text length; 28s keeps the contact line readable
+     (was 32s with the phone number in it, same speed) */
+  animation: ticker 28s linear infinite;
   /* Keep the track on its own GPU layer for good. Otherwise the browser can
      promote/demote it mid-animation, re-rasterizing the text and SVG icons,
      which shows up as a flash at random moments. */
@@ -501,7 +502,7 @@ p {
   border-top: 1px solid rgba(17, 17, 17, 0.15);
 }
 
-/* One icon per contact: brand marks from Simple Icons, mail and phone from
+/* One icon per contact: brand marks from Simple Icons, mail from
    Material Icons (Apache 2.0), all single color so they read as one set. */
 .contact-icon {
   width: 1rem;

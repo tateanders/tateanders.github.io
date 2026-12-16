@@ -51,14 +51,26 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   // phones, so the tagline clears out before the photo below can catch it.
   let retractRate = 1.8;
   let isStacked = false, tickerLift = 0;
+  // Screen height the layout was measured for. Phone browsers grow and shrink
+  // the screen height as the address bar hides/shows (usually on the first
+  // scroll); re-laying everything out then made the page jump mid-scroll, so
+  // the glide and placement use this saved value instead (see onResize).
+  let viewH = window.innerHeight, viewW = window.innerWidth;
+  const touch = window.matchMedia('(hover: none)');
   let ticking = false;
   let lastScrollY = window.scrollY;
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   function measure() {
+    viewH = window.innerHeight;
+    viewW = window.innerWidth;
     title.style.transform = 'none';
     tagline.style.transform = 'none';
+    // Back in the page flow to measure where it rests (see "Tagline" below)
+    tagline.style.position = tagline.style.top = tagline.style.left = '';
+    tagline.style.width = tagline.style.margin = '';
+    heroText.style.paddingBottom = '';
 
     // Photo: vertically centred (but below the header) and pinned there by CSS
     // (sticky) while About Me scrolls beside it. The hero uses the same value as
@@ -73,7 +85,7 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     tickerLift = stacked && tickerWrap ? parseFloat(getComputedStyle(tickerWrap).bottom) || 0 : 0;
     if (photo && intro && !stacked) {
       const photoH = photo.getBoundingClientRect().height;
-      const photoTop = Math.max(headerH + 24, (window.innerHeight - photoH) / 2);
+      const photoTop = Math.max(headerH + 24, (viewH - photoH) / 2);
       intro.style.setProperty('--photo-top', `${photoTop}px`);
     }
 
@@ -104,7 +116,7 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
       const photoH = img ? img.getBoundingClientRect().height : 0;
       const PHOTO_GAP = 24;
       const blockH = textH + PHOTO_GAP + photoH;
-      const top = headerH + Math.max(24, (window.innerHeight - headerH - tickerH - blockH) * 0.35);
+      const top = headerH + Math.max(24, (viewH - headerH - tickerH - blockH) * 0.35);
       intro.style.setProperty('--hero-top', `${top}px`);
       // Provisional; pushed lower once the tagline's scroll path is known (below)
       intro.style.setProperty('--photo-top', `${top + textH + PHOTO_GAP}px`);
@@ -146,7 +158,20 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     }
 
     // Tagline's resting right edge (used to keep it on the rule's right end)
-    tagRight = tagline.getBoundingClientRect().right;
+    const tagRect = tagline.getBoundingClientRect();
+    tagRight = tagRect.right;
+
+    // Tagline: fixed to the screen at its resting spot, like the name and rule
+    // it follows. It used to stay in the page and be pulled back down by the
+    // scroll amount every frame, which shook on phones (the page scrolls a
+    // frame before the script catches up). Now the script only adds the small
+    // rule-following movement. Padding holds its old space in the layout.
+    heroText.style.paddingBottom = `${tagRect.height}px`;
+    tagline.style.position = 'fixed';
+    tagline.style.margin = '0';
+    tagline.style.top = `${tagRect.top + window.scrollY}px`; // its spot at scroll 0
+    tagline.style.left = `${tagRect.left}px`;
+    tagline.style.width = `${tagRect.width}px`;
 
     // Phones: the photo holds still (sticky at its starting spot, see
     // .photo-hold in main.css) until the tagline above it has slid away, then
@@ -154,7 +179,7 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     if (stacked && intro) {
       const introTop = intro.getBoundingClientRect().top + window.scrollY;
       const photoTop = parseFloat(intro.style.getPropertyValue('--photo-top')) || 0;
-      const tagGone = window.innerHeight * SCROLL_RANGE / retractRate; // q reaches 1
+      const tagGone = viewH * SCROLL_RANGE / retractRate; // q reaches 1
       intro.style.setProperty('--photo-pin', `${introTop + photoTop}px`);
       intro.style.setProperty('--photo-hold', `${Math.round(tagGone * 1.1)}px`);
     }
@@ -206,7 +231,7 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     }
     const scrollingUp = window.scrollY < lastScrollY;
     lastScrollY = window.scrollY;
-    let p = clamp(window.scrollY / (window.innerHeight * SCROLL_RANGE), 0, 1);
+    let p = clamp(window.scrollY / (viewH * SCROLL_RANGE), 0, 1);
     if (reduceMotion.matches) p = p >= 0.5 ? 1 : 0; // jump instead of glide
 
     const k = 1 - p; // 1 = centered, 0 = docked
@@ -220,15 +245,12 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     const nameTop = bigTop + startY * k;
     const ruleTop = nameTop + ruleOffset * (s / startScale);
     const ruleTop0 = bigTop + startY + ruleOffset; // where the rule sits at the top of the page
-    // Keep the tagline glued under the rule (cancel the page scroll and follow the
-    // rule instead) while it slides off to the left.
+    // Keep the tagline (fixed, like the rule) glued under the rule while it
+    // slides off to the left.
     // Horizontally, keep the tagline's right edge on the rule's right end.
     const nameRight = bigLeft + startX * k + bigWidth * s;
     const ruleRight = nameRight * (1 - q);
-    // scrollY goes negative during pull-to-refresh / overscroll bounce; ignore
-    // that so the tagline bounces down with the header and rule instead of
-    // being pushed back up.
-    const tagDy = (ruleTop - ruleTop0) + Math.max(0, window.scrollY);
+    const tagDy = ruleTop - ruleTop0;
     tagline.style.transform = `translate(${ruleRight - tagRight}px, ${tagDy}px)`;
     if (rule) {
       rule.style.top = `${ruleTop}px`;
@@ -409,7 +431,17 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', refresh);
+  // On touch screens, a height-only change (the address bar hiding or showing)
+  // keeps the layout as measured; only a real change (rotation, a different
+  // width) re-measures. Desktop windows re-measure on any resize.
+  function onResize() {
+    const barOnly = touch.matches && window.innerWidth === viewW &&
+      Math.abs(window.innerHeight - viewH) < 200;
+    if (barOnly) onScroll();
+    else refresh();
+  }
+
+  window.addEventListener('resize', onResize);
   reduceMotion.addEventListener('change', update);
   // Re-measure once web fonts/images have loaded, since they can shift layout
   window.addEventListener('load', refresh);

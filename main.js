@@ -62,9 +62,76 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
+  // Scroll-driven glide. Where the browser supports it (Chrome, Safari 26+),
+  // the name, rule and tagline are animated by CSS tied to the scroll position
+  // (keyframes written by measure()), so the browser moves them in step with
+  // the scroll itself. Moving them from a scroll listener always runs a frame
+  // behind on phones, which looked like stutter. Older browsers keep the
+  // script path in update(). Reduced motion keeps the script too (it jumps).
+  const root = document.documentElement;
+  const canScrollGlide = !!(window.CSS && CSS.supports &&
+    CSS.supports('animation-timeline: scroll()'));
+  let glideStyle = null;
+  const scrollGlideOn = () => canScrollGlide && !reduceMotion.matches;
+
+  // Name, rule and tagline transforms at glide progress p (0 = hero, 1 = docked)
+  function glideAt(p) {
+    const k = 1 - p; // 1 = centered, 0 = docked
+    const s = dockScale + (startScale - dockScale) * k;
+    // Name rule + tagline: the rule stays tucked under the name (left edge of the
+    // screen to the end of the name) and retracts from right to left; the tagline
+    // slides left with it, both gone a bit past halfway through the glide.
+    // Everything reverses when scrolling back up.
+    const q = clamp(p * retractRate, 0, 1);
+    const nameTop = bigTop + startY * k;
+    const ruleTop = nameTop + ruleOffset * (s / startScale);
+    const ruleTop0 = bigTop + startY + ruleOffset; // where the rule sits at the top of the page
+    // Keep the tagline (fixed, like the rule) glued under the rule while it
+    // slides off to the left. Horizontally, keep its right edge on the rule's
+    // right end.
+    const nameRight = bigLeft + startX * k + bigWidth * s;
+    const ruleRight = nameRight * (1 - q);
+    const f = (v) => +v.toFixed(3);
+    return {
+      title: `translate3d(${f(startX * k)}px, ${f(startY * k)}px, 0) scale(${f(s)})`,
+      tagline: `translate3d(${f(ruleRight - tagRight)}px, ${f(ruleTop - ruleTop0)}px, 0)`,
+      // Moved and scaled only (its width is set once in measure())
+      rule: `translate3d(0, ${f(ruleTop)}px, 0) scaleX(${+(ruleRight / ruleW).toFixed(5)})`,
+    };
+  }
+
+  // Write the glide as keyframes over the first SCROLL_RANGE screens of scroll.
+  // Sampled finely, plus the point where the rule finishes retracting, because
+  // the rule and tagline don't move in straight lines.
+  function writeGlideKeyframes() {
+    if (!glideStyle) {
+      glideStyle = document.createElement('style');
+      document.head.appendChild(glideStyle);
+    }
+    const N = 36;
+    const ps = new Set();
+    for (let i = 0; i <= N; i++) ps.add(i / N);
+    ps.add(clamp(1 / retractRate, 0, 1));
+    const frames = { title: [], tagline: [], rule: [] };
+    [...ps].sort((a, b) => a - b).forEach((p) => {
+      const g = glideAt(p);
+      const pct = +(p * 100).toFixed(4);
+      frames.title.push(`${pct}% { transform: ${g.title}; }`);
+      frames.tagline.push(`${pct}% { transform: ${g.tagline}; }`);
+      frames.rule.push(`${pct}% { transform: ${g.rule}; }`);
+    });
+    glideStyle.textContent = Object.keys(frames)
+      .map((key) => `@keyframes glide-${key} { ${frames[key].join(' ')} }`)
+      .join('\n');
+    root.style.setProperty('--glide-end', `${viewH * SCROLL_RANGE}px`);
+  }
+
   function measure() {
     viewH = window.innerHeight;
     viewW = window.innerWidth;
+    // Scroll-driven animations override inline styles, so switch them off to
+    // measure the name and tagline at rest
+    root.classList.remove('scroll-glide');
     title.style.transform = 'none';
     tagline.style.transform = 'none';
     // Back in the page flow to measure where it rests (see "Tagline" below)
@@ -224,6 +291,12 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
         (parseFloat(getComputedStyle(tickerWrap).top) + tickerWrap.offsetHeight);
       intro.style.setProperty('--ticker-release', `${aboutHead.offsetHeight + tail + pinGap}px`);
     }
+
+    // Hand the glide to the browser where supported (see writeGlideKeyframes)
+    if (scrollGlideOn()) {
+      writeGlideKeyframes();
+      root.classList.add('scroll-glide');
+    }
   }
 
   function update() {
@@ -259,27 +332,12 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     let p = clamp(window.scrollY / (viewH * SCROLL_RANGE), 0, 1);
     if (reduceMotion.matches) p = p >= 0.5 ? 1 : 0; // jump instead of glide
 
-    const k = 1 - p; // 1 = centered, 0 = docked
-    const s = dockScale + (startScale - dockScale) * k;
-    title.style.transform = `translate3d(${startX * k}px, ${startY * k}px, 0) scale(${s})`;
-    // Name rule + tagline: the rule stays tucked under the name (left edge of the
-    // screen to the end of the name) and retracts from right to left; the tagline
-    // slides left with it, both gone a bit past halfway through the glide.
-    // Everything reverses when scrolling back up.
-    const q = clamp(p * retractRate, 0, 1);
-    const nameTop = bigTop + startY * k;
-    const ruleTop = nameTop + ruleOffset * (s / startScale);
-    const ruleTop0 = bigTop + startY + ruleOffset; // where the rule sits at the top of the page
-    // Keep the tagline (fixed, like the rule) glued under the rule while it
-    // slides off to the left.
-    // Horizontally, keep the tagline's right edge on the rule's right end.
-    const nameRight = bigLeft + startX * k + bigWidth * s;
-    const ruleRight = nameRight * (1 - q);
-    const tagDy = ruleTop - ruleTop0;
-    tagline.style.transform = `translate3d(${ruleRight - tagRight}px, ${tagDy}px, 0)`;
-    if (rule) {
-      // Moved and scaled only (its width is set once in measure())
-      rule.style.transform = `translate3d(0, ${ruleTop}px, 0) scaleX(${ruleRight / ruleW})`;
+    // Name, rule and tagline glide (only when CSS isn't already doing it)
+    if (!root.classList.contains('scroll-glide')) {
+      const g = glideAt(p);
+      title.style.transform = g.title;
+      tagline.style.transform = g.tagline;
+      if (rule) rule.style.transform = g.rule;
     }
     // About Me rule draws in (from the right) once the section is well into
     // view, and resets when it leaves so it draws in again next time.
@@ -459,7 +517,7 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   }
 
   window.addEventListener('resize', onResize);
-  reduceMotion.addEventListener('change', update);
+  reduceMotion.addEventListener('change', refresh);
   // Re-measure once web fonts/images have loaded, since they can shift layout
   window.addEventListener('load', refresh);
   refresh();

@@ -358,6 +358,31 @@ p {
   to   { clip-path: inset(0 0 0 0); }
 }
 
+/* Scroll-driven glide (main.js adds .scroll-glide where supported and writes
+   the glide-* keyframes): the name, rule and tagline move with the scroll
+   position itself instead of a script reacting to scroll events, which ran a
+   frame behind on phones and stuttered. The load wipes are listed again
+   because these lists replace the ones above. */
+html.scroll-glide .site-title {
+  animation: wipe-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards,
+             glide-title linear both;
+  animation-timeline: auto, scroll(root);
+  animation-range: normal, 0px var(--glide-end, 50vh);
+}
+
+html.scroll-glide .hero-tagline {
+  animation: wipe-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s backwards,
+             glide-tagline linear both;
+  animation-timeline: auto, scroll(root);
+  animation-range: normal, 0px var(--glide-end, 50vh);
+}
+
+html.scroll-glide .name-rule {
+  animation: glide-rule linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0px var(--glide-end, 50vh);
+}
+
 /* Photo rises up from below on load */
 .hero-photo {
   animation: photo-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;

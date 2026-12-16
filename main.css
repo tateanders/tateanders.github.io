@@ -325,6 +325,7 @@ p {
   width: 0;
   height: 3px;
   transform-origin: left center; /* retracts from right to left on scroll */
+  will-change: transform; /* main.js moves and scales it every scroll frame */
   pointer-events: none;
 }
 

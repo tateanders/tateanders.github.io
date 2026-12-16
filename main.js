@@ -50,7 +50,7 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   // How fast the rule + tagline retract relative to the name's glide. Faster on
   // phones, so the tagline clears out before the photo below can catch it.
   let retractRate = 1.8;
-  let isStacked = false, tickerLift = 0;
+  let isStacked = false, tickerLift = 0, ruleW = 1;
   // Screen height the layout was measured for. Phone browsers grow and shrink
   // the screen height as the address bar hides/shows (usually on the first
   // scroll); re-laying everything out then made the page jump mid-scroll, so
@@ -157,6 +157,12 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
       intro.style.setProperty('--col-left', `${col.left}px`);
     }
 
+    // Rule: sized once here at its widest (the name at hero size); update()
+    // only moves and scales it with a transform, which the browser can do
+    // without re-laying out the page every frame.
+    ruleW = Math.max(1, bigLeft + startX + bigWidth * startScale);
+    if (rule) rule.style.width = `${ruleW}px`;
+
     // Tagline's resting right edge (used to keep it on the rule's right end)
     const tagRect = tagline.getBoundingClientRect();
     tagRight = tagRect.right;
@@ -222,12 +228,31 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
 
   function update() {
     ticking = false;
+    const vh = window.innerHeight;
+
+    // --- Read everything first. Reading positions after changing styles makes
+    // the browser re-lay out the page mid-frame (several times a frame here),
+    // which was a big part of the stutter on phones. ---
+    const tickerBottom = tickerWrap && isStacked ? tickerWrap.getBoundingClientRect().bottom : 0;
+    const aboutRect = about ? about.getBoundingClientRect() : null;
+    const aboutTextBottom = aboutFade && aboutText ? aboutText.getBoundingClientRect().bottom : 0;
+    const fadeH = aboutFade ? aboutFade.offsetHeight : 0;
+    const sectionRects = [...featureSections].map((sec) => sec.getBoundingClientRect());
+    const groupNames = groupedSections.map((g) => {
+      const line = g.head.getBoundingClientRect().bottom;
+      let name = '';
+      g.groups.forEach((gt) => {
+        if (gt.getBoundingClientRect().bottom <= line + 4) name = gt.textContent.trim();
+      });
+      return name;
+    });
+    const rowTops = [...projectRows].map((row) => row.getBoundingClientRect().top);
+
+    // --- Then write. ---
     // Phones: glass behind the ticker while it's pinned to the bottom of the
     // screen (a class toggle only; the browser does the pinning itself)
     if (tickerWrap) {
-      const atBottom = isStacked &&
-        tickerWrap.getBoundingClientRect().bottom >= window.innerHeight - tickerLift - 1;
-      tickerWrap.classList.toggle('is-at-bottom', atBottom);
+      tickerWrap.classList.toggle('is-at-bottom', isStacked && tickerBottom >= vh - tickerLift - 1);
     }
     const scrollingUp = window.scrollY < lastScrollY;
     lastScrollY = window.scrollY;
@@ -236,7 +261,7 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
 
     const k = 1 - p; // 1 = centered, 0 = docked
     const s = dockScale + (startScale - dockScale) * k;
-    title.style.transform = `translate(${startX * k}px, ${startY * k}px) scale(${s})`;
+    title.style.transform = `translate3d(${startX * k}px, ${startY * k}px, 0) scale(${s})`;
     // Name rule + tagline: the rule stays tucked under the name (left edge of the
     // screen to the end of the name) and retracts from right to left; the tagline
     // slides left with it, both gone a bit past halfway through the glide.
@@ -251,42 +276,34 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     const nameRight = bigLeft + startX * k + bigWidth * s;
     const ruleRight = nameRight * (1 - q);
     const tagDy = ruleTop - ruleTop0;
-    tagline.style.transform = `translate(${ruleRight - tagRight}px, ${tagDy}px)`;
+    tagline.style.transform = `translate3d(${ruleRight - tagRight}px, ${tagDy}px, 0)`;
     if (rule) {
-      rule.style.top = `${ruleTop}px`;
-      rule.style.width = `${nameRight}px`;
-      rule.style.transform = `scaleX(${1 - q})`;
+      // Moved and scaled only (its width is set once in measure())
+      rule.style.transform = `translate3d(0, ${ruleTop}px, 0) scaleX(${ruleRight / ruleW})`;
     }
     // About Me rule draws in (from the right) once the section is well into
     // view, and resets when it leaves so it draws in again next time.
-    if (about) {
-      const r = about.getBoundingClientRect();
-      about.classList.toggle('is-in', r.top < window.innerHeight * 0.65 && r.bottom > 0);
+    if (aboutRect) {
+      about.classList.toggle('is-in', aboutRect.top < vh * 0.65 && aboutRect.bottom > 0);
       // Bottom fade: on while About Me's text is still coming up from the bottom
       // of the screen; off once its last line has cleared the fade, so it never
       // dims the next section.
       if (aboutFade && aboutText) {
-        const fadeTop = window.innerHeight - aboutFade.offsetHeight;
-        const textBottom = aboutText.getBoundingClientRect().bottom;
-        aboutFade.classList.toggle('is-on', r.top < window.innerHeight && textBottom > fadeTop);
+        aboutFade.classList.toggle('is-on', aboutRect.top < vh && aboutTextBottom > vh - fadeH);
       }
     }
     // Personal Projects / Computer Science / Cybersecurity: the big title slides in
     // (and its rule draws in) once the section is on screen; each item animates in
     // as it comes up. Both reset when scrolled back out below so they replay.
-    featureSections.forEach((sec) => {
-      const sr = sec.getBoundingClientRect();
-      sec.classList.toggle('is-in', sr.top < window.innerHeight * 0.8 && sr.bottom > 0);
+    featureSections.forEach((sec, i) => {
+      const sr = sectionRects[i];
+      sec.classList.toggle('is-in', sr.top < vh * 0.8 && sr.bottom > 0);
     });
     // Group name in the title: the last group whose "/ Name" heading has scrolled
     // up under the pinned header (so the name hands off from the page into the
     // header). Swap with a quick fade/slide when it changes.
-    groupedSections.forEach((g) => {
-      const line = g.head.getBoundingClientRect().bottom;
-      let name = '';
-      g.groups.forEach((gt) => {
-        if (gt.getBoundingClientRect().bottom <= line + 4) name = gt.textContent.trim();
-      });
+    groupedSections.forEach((g, i) => {
+      const name = groupNames[i];
       if (name === g.current) return;
       g.current = name;
       // Old name slides out (up when scrolling down, down when scrolling up)...
@@ -305,8 +322,8 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
         if (name) g.sub.classList.add('is-on');
       }, g.sub.textContent ? 200 : 0);
     });
-    projectRows.forEach((row) => {
-      row.classList.toggle('is-in', row.getBoundingClientRect().top < window.innerHeight * 0.85);
+    projectRows.forEach((row, i) => {
+      row.classList.toggle('is-in', rowTops[i] < vh * 0.85);
     });
     // Fade in the header's bottom rule once the name has fully docked
     if (header) header.classList.toggle('is-docked', p >= 1);

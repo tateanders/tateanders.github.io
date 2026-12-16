@@ -21,6 +21,8 @@
     <header id="siteHeader">
         <h1 class="site-title"><a href="./" class="home-link">Tate Christensen</a></h1>
 
+        <!-- Narrow screens only: the nav collapses behind this button (main.js toggles it) -->
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="navBar" aria-label="Open menu"><span></span><span></span><span></span></button>
         <nav id="navBar">
             <a href="#aboutMe">About Me</a>
             <a href="#personalProjects">Personal Projects</a>
@@ -42,8 +44,12 @@
         <!-- Photo + a ticker under it that scrolls right to left forever. The ticker
              text is written twice; the track slides by exactly one copy and loops. -->
         <figure class="hero-photo">
-            <img src="images/gradpic-1200.jpeg" width="800" height="1200"
-                 alt="Tate Christensen in a white shirt and Oregon State Class of 2026 stole, standing under a campus archway">
+            <!-- Wrapper only matters on phones: it lets the photo hold still while the
+                 tagline above it slides away (see .photo-hold in main.css) -->
+            <div class="photo-hold">
+              <img src="images/gradpic-1200.jpeg" width="800" height="1200"
+                   alt="Tate Christensen in a white shirt and Oregon State Class of 2026 stole, standing under a campus archway">
+            </div>
             <!-- Contact ticker: the scrolling line is a button that opens a panel listing
                  each contact as a link with a Copy button. Toggled by main.js. -->
             <figcaption class="ticker-wrap">

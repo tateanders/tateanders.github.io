@@ -155,6 +155,11 @@ p {
   color: var(--accent);
 }
 
+/* Menu button: only shown on narrow screens (see the max-width: 960px block) */
+.nav-toggle {
+  display: none;
+}
+
 
 /* ----- Hero ----- */
 /* Hero + About Me share one grid: left column = first screen, then About Me;
@@ -366,7 +371,11 @@ p {
   .name-rule span,
   .site-title,
   .hero-tagline,
-  .hero-photo {
+  .hero-photo,
+  .hero-photo img,
+  .ticker-wrap,
+  .ticker-wrap::before,
+  .photo-ticker {
     animation: none;
   }
 }
@@ -377,10 +386,15 @@ p {
   align-self: start;
   position: sticky;
   top: var(--photo-top, 20vh);
-  --photo-x: -3vw;            /* nudged left, toward the text */
+  --photo-x: -1vw;            /* nudged left, toward the text (was -3vw: too tight against the text) */
   transform: translateX(var(--photo-x));
   margin: 0;
   min-width: 0; /* don't let the ticker's long line widen the grid column */
+}
+
+/* Phone-only wrapper; on desktop it steps aside and the photo lays out as before */
+.photo-hold {
+  display: contents;
 }
 
 .hero-photo img {
@@ -460,6 +474,15 @@ p {
   border: 1px solid var(--ink);
   border-bottom: 0;
   font-size: 0.8rem;
+}
+
+/* main.js adds this when the ticker is in the top half of the screen (on phones,
+   once it's pinned under the header), so the panel opens downward instead */
+.contact-panel.opens-down {
+  top: 100%;
+  bottom: auto;
+  border-top: 0;
+  border-bottom: 1px solid var(--ink);
 }
 
 .contact-panel[hidden] {
@@ -817,6 +840,14 @@ p {
   transform: none;
 }
 
+/* Touch screens have no real hover: a tap would open the repo anyway, and a
+   card could get stuck open, so the previews are desktop-only */
+@media (hover: none) {
+  .link-preview {
+    display: none;
+  }
+}
+
 .preview-source {
   display: flex;
   align-items: center;
@@ -1044,6 +1075,7 @@ p {
   .projects-sub,
   .project-side,
   .project-text,
+  .project-text > :not(.link-preview),
   .item {
     transform: none;
     opacity: 1;
@@ -1069,70 +1101,267 @@ footer p {
 
 
 /* ----- Small phones ----- */
+/* Narrow screens (phones and tablets): the full nav no longer fits beside the
+   docked name, so it hides behind a Menu button and opens as a full-width list
+   under the header, with big rows that are easy to tap */
+@media (max-width: 960px) {
+  /* Hamburger: three bars that fold into an X while the menu is open */
+  .nav-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.6rem; /* bars line up with the edge; the tap area spills past it */
+    padding: 0 0.6rem;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .nav-toggle span {
+    display: block;
+    height: 2px;
+    background-color: var(--ink);
+    transition: transform 0.25s ease, opacity 0.2s ease, background-color 0.2s ease;
+  }
+
+  .nav-toggle[aria-expanded="true"] span {
+    background-color: var(--accent);
+  }
+
+  .nav-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .nav-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  #navBar {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 var(--gutter);
+    background-color: var(--bg);
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    font-size: 1rem;
+  }
+
+  #navBar.is-open {
+    display: flex;
+  }
+
+  #navBar a {
+    padding: 0.9rem 0;
+  }
+
+  #navBar a + a {
+    border-top: 1px solid rgba(17, 17, 17, 0.15);
+  }
+}
+
 @media (max-width: 600px) {
   :root {
-    --gutter: 1rem;
+    --gutter: 1.5rem;  /* phone side margin; the header uses it too */
+    --header-gutter: var(--gutter); /* half a 1rem margin hugs the edges too tightly */
     --title-docked: 1.2rem;
   }
 
-  /* Uppercase + tracking is too wide for a phone; keep it compact so it fits the strip */
-  #navBar {
-    font-size: 0.75rem;
-    line-height: 1.3;
-    text-transform: none;
-    letter-spacing: 0;
-    gap: 0.15rem 0.8rem;
-    max-width: 52%;
+  /* Fixed ticker height on phones, so the About Me title can pin exactly under it */
+  :root {
+    --ticker-h: 2.25rem;
+    --ticker-lift: 0.75rem; /* gap between the bottom-pinned ticker and the screen edge */
   }
 
-  /* Phones: one column (name + tagline, photo, About Me), no sticky photo */
+  .photo-ticker {
+    display: flex;
+    align-items: center;
+    height: var(--ticker-h);
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  /* About Me title pins under the pinned ticker (header, ticker, title stack at
+     the top) while the text scrolls, and lets go when the text ends. Frosted
+     glass like on desktop, but full width. The 2px
+     tucks the ticker's top rule under the header and the title under its rule. */
+  .about-head {
+    top: calc(var(--header-height) + var(--ticker-h) - 2px);
+  }
+
+  .about-head::before {
+    left: calc(-1 * var(--gutter));
+    right: calc(-1 * var(--gutter));
+  }
+
+  .about-fade {
+    display: none;
+  }
+
+  /* Phones: one column. The first screen staggers name + tagline (left, not full
+     width) above the photo (right). minmax(0, …) so the ticker's one long line
+     can't stretch the column. */
   .intro {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The first screen fills the space above the ticker, so the ticker starts at
+     the bottom of the screen. main.js sets --hero-top (where the name starts)
+     and --photo-top (where the photo starts, under the tagline). */
   .hero {
-    min-height: auto;
-    padding-top: calc(var(--header-height) + 3rem);
-    padding-bottom: 2rem;
+    min-height: calc(100vh - var(--ticker-h) - var(--ticker-lift));
+    min-height: calc(100svh - var(--ticker-h) - var(--ticker-lift));
+    padding-top: var(--hero-top, 20vh);
+    padding-bottom: 1.5rem;
   }
 
+  /* Name + tagline stop short of the right edge; main.js fits the name to this */
+  .hero-text {
+    width: 78%;
+  }
+
+  .hero-tagline {
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  /* The figure steps out of the layout (display: contents) so the photo and the
+     ticker become separate rows of .intro. That lets the ticker stick under the
+     header while About Me scrolls, and leave when .intro (and About Me) ends. */
   .hero-photo {
-    grid-column: 1;
-    grid-row: 2;
-    position: static;
+    display: contents;
+    position: static; /* main.js checks this: not sticky = About Me lets go with its text */
+    /* No desktop nudge toward the text. The photo-up animation ends at this offset,
+       so a leftover -3vw made the photo load touching the name, then snap away. */
     --photo-x: 0px;
-    margin-bottom: 3rem;
+  }
+
+  /* Whole photo, uncropped, centred below the tagline (shares the first row
+     with .hero, pushed down by --photo-top). The wrapper is taller than the
+     photo by --photo-hold (main.js: how far you scroll before the tagline has
+     slid away), and the photo is sticky inside it at its starting spot, so it
+     holds still for that much scrolling, then scrolls normally. Sticky is run
+     by the browser, so there's no per-frame JS to stutter. */
+  .photo-hold {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    margin-top: var(--photo-top, 30vh);
+    min-width: 0;
+  }
+
+  /* The extra height (a sticky element can't travel into its parent's padding,
+     so it's a spacer inside the content box) */
+  .photo-hold::after {
+    content: "";
+    display: block;
+    height: var(--photo-hold, 0px);
   }
 
   .hero-photo img {
-    max-height: 45vh;
-    object-position: top;
+    position: sticky;
+    top: var(--photo-pin, 0px);
+    width: 58%;
+    margin: 0 auto;
+    height: auto;
+    max-height: none;
+    object-fit: initial;
+    animation: photo-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
   }
 
+  /* Sticky at both ends: held at the bottom of the screen until its own spot
+     comes up, carried up by About Me, then held under the header until .intro
+     (and About Me) ends */
+  .ticker-wrap {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: start;
+    min-width: 0;
+    position: sticky;
+    top: calc(var(--header-height) - 1px); /* tuck its top rule under the header's */
+    bottom: var(--ticker-lift);
+    z-index: 5;
+    /* The room goes above the ticker, so its own spot starts below the screen:
+       it stays pinned at the bottom while that room scrolls by, and only moves
+       once About Me (right under it) scrolls up and touches it. The bottom
+       margin (main.js) makes it let go of the top exactly as About Me's title
+       does, so the title never slides under it. */
+    margin: 6rem 0 var(--ticker-release, 0px);
+  }
+
+  /* Frosted glass behind the ticker, full width, like the header. On a
+     pseudo-element so the glass can reach past the ticker's own box.
+     The rise-in animation runs on the glass and the ticker line separately,
+     not on .ticker-wrap: while a parent is fading in (opacity below 1), the
+     browser can't blur what's behind it, so the glass looked wrong during
+     load and snapped to normal when the fade ended. */
+  .ticker-wrap::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(-1 * var(--gutter));
+    right: calc(-1 * var(--gutter));
+    z-index: -1;
+    background-color: rgba(244, 243, 239, 0.7); /* --bg, see-through */
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    pointer-events: none;
+  }
+
+  .ticker-wrap::before,
+  .photo-ticker {
+    animation: photo-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-wrap::before,
+    .photo-ticker {
+      animation: none;
+    }
+  }
+
+  /* Pinned at the bottom of the screen (main.js adds .is-at-bottom): the glass
+     also fills the small gap below it, down to the bottom edge */
+  .ticker-wrap.is-at-bottom::before {
+    bottom: calc(-1 * var(--ticker-lift));
+  }
+
+  /* Shares the ticker's row (so the ticker's release margin can't push it down)
+     and starts right under the ticker's spot */
   #aboutMe {
-    grid-row: 3;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: calc(6rem + var(--ticker-h));
   }
 
   .projects {
     margin-top: 15vh;
   }
 
-  .projects-head {
-    position: static;
-  }
-
-  .projects-head::before {
-    display: none;
-  }
-
-  /* Header isn't pinned on phones: show group names in the content instead */
+  /* Group name to the right of the title, as on desktop. The titles are
+     shrunk so "Computer Science / Low-Level Programming" fits on one line:
+     both scale with the screen width (6.6vw is about 26px on a 390px phone), and
+     the name still ellipsizes if a very narrow screen runs out of room. */
   .projects-sub {
-    display: none;
+    font-size: 0.4em;
   }
 
   .group-title {
     padding: 1rem 0 1.25rem;
-    font-size: 1.6rem;
+    font-size: 1.25rem; /* stays below the shrunk section titles */
   }
 
   .projects-head + .group-title {
@@ -1140,13 +1369,56 @@ footer p {
   }
 
   .projects-title {
-    font-size: 2.5rem;
+    font-size: min(1.75rem, 6.6vw);
   }
 
+  /* The hero name is small on phones now, so About Me stops borrowing its size
+     and matches the other section titles instead */
+  .about-title {
+    font-size: min(1.75rem, 6.6vw);
+  }
+
+  /* Title above the image: the text box drops out of the layout (display:
+     contents) so its title, previews and paragraphs become items of the
+     project, and the title is ordered ahead of the image */
   .project {
-    grid-template-columns: 1fr;
-    row-gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
     padding: 2.5rem 0;
+    position: relative; /* stands in for .project-text as the preview's anchor */
+  }
+
+  .project-text {
+    display: contents;
+  }
+
+  .project-title {
+    order: -1;
+    font-size: 1.125rem; /* below the shrunk section and group titles */
+  }
+
+  .project-side {
+    margin-bottom: 1.25rem;
+  }
+
+  /* The text box no longer has a box to fade in, so its pieces rise in instead */
+  .project-text > :not(.link-preview) {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s, opacity 0.7s ease 0.12s;
+  }
+
+  .project.is-in .project-text > :not(.link-preview) {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-text > :not(.link-preview) {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 
   .item-grid {

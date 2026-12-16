@@ -45,6 +45,12 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
   // because scaling text up makes it look pixelated.
   let dockScale = 1, startScale = 1, startX = 0, startY = 0;
   let bigLeft = 0, bigTop = 0, bigWidth = 0, ruleOffset = 0, tagRight = 0;
+  // Phones (stacked layout): photo gap and ticker release, set in measure()
+  const tickerWrap = document.querySelector('.ticker-wrap');
+  // How fast the rule + tagline retract relative to the name's glide. Faster on
+  // phones, so the tagline clears out before the photo below can catch it.
+  let retractRate = 1.8;
+  let isStacked = false, tickerLift = 0;
   let ticking = false;
   let lastScrollY = window.scrollY;
 
@@ -57,8 +63,15 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     // Photo: vertically centred (but below the header) and pinned there by CSS
     // (sticky) while About Me scrolls beside it. The hero uses the same value as
     // top padding, so the name lines up with the photo's top edge.
-    if (photo && intro) {
-      const headerH = header ? header.getBoundingClientRect().height : 70;
+    const headerH = header ? header.getBoundingClientRect().height : 70;
+    // Phones lay the figure out as display: contents (photo and ticker become
+    // separate grid items) and stack name/tagline above the photo. That block is
+    // placed further down, once the name's size (and so the text height) is known.
+    const stacked = !!photo && getComputedStyle(photo).display === 'contents';
+    retractRate = stacked ? 3 : 1.8;
+    isStacked = stacked;
+    tickerLift = stacked && tickerWrap ? parseFloat(getComputedStyle(tickerWrap).bottom) || 0 : 0;
+    if (photo && intro && !stacked) {
       const photoH = photo.getBoundingClientRect().height;
       const photoTop = Math.max(headerH + 24, (window.innerHeight - photoH) / 2);
       intro.style.setProperty('--photo-top', `${photoTop}px`);
@@ -79,6 +92,23 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
 
     // Reserve exactly enough room above the tagline for the large name
     heroText.style.setProperty('--name-space', `${big.height * startScale + GAP}px`);
+
+    // Phones: name + tagline sit above the photo (staggered, photo to the right).
+    // Place the whole block a bit above centre (35% of the spare room above it)
+    // between the header and the ticker waiting at the bottom of the screen.
+    if (stacked && intro) {
+      const img = photo.querySelector('img');
+      const tickerWrap = photo.querySelector('.ticker-wrap');
+      const tickerH = tickerWrap ? tickerWrap.offsetHeight + parseFloat(getComputedStyle(tickerWrap).bottom || 0) : 0;
+      const textH = heroText.offsetHeight;
+      const photoH = img ? img.getBoundingClientRect().height : 0;
+      const PHOTO_GAP = 24;
+      const blockH = textH + PHOTO_GAP + photoH;
+      const top = headerH + Math.max(24, (window.innerHeight - headerH - tickerH - blockH) * 0.35);
+      intro.style.setProperty('--hero-top', `${top}px`);
+      // Provisional; pushed lower once the tagline's scroll path is known (below)
+      intro.style.setProperty('--photo-top', `${top + textH + PHOTO_GAP}px`);
+    }
 
     // transform-origin is top left, so translate moves the top-left corner.
     // Put the name at the top-left of the text column, which is level with the
@@ -118,6 +148,17 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     // Tagline's resting right edge (used to keep it on the rule's right end)
     tagRight = tagline.getBoundingClientRect().right;
 
+    // Phones: the photo holds still (sticky at its starting spot, see
+    // .photo-hold in main.css) until the tagline above it has slid away, then
+    // scrolls normally, so it never runs into the text on its way up.
+    if (stacked && intro) {
+      const introTop = intro.getBoundingClientRect().top + window.scrollY;
+      const photoTop = parseFloat(intro.style.getPropertyValue('--photo-top')) || 0;
+      const tagGone = window.innerHeight * SCROLL_RANGE / retractRate; // q reaches 1
+      intro.style.setProperty('--photo-pin', `${introTop + photoTop}px`);
+      intro.style.setProperty('--photo-hold', `${Math.round(tagGone * 1.1)}px`);
+    }
+
     // About Me: size the zone the title pins in so the title lets go exactly when
     // the last line of text reaches the bottom of the photo (when the photo lets
     // go too, since the text is the last thing in the grid). On phones, where the
@@ -139,10 +180,30 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
       intro.style.setProperty('--text-pull', `${zoneH - headH}px`);
       intro.style.setProperty('--col-width', `${col.width}px`);
     }
+
+    // Phones: when About Me ends its title lets go and rises, and the pinned
+    // ticker above it must go at the same moment so the title never slides
+    // under it. The ticker lets go when its bottom margin meets the end of
+    // .intro, so size that margin to make both happen together. (Done once,
+    // here, so the browser does the scrolling itself, with no per-frame JS.)
+    if (stacked && intro && tickerWrap && aboutHead) {
+      const zone = aboutHead.parentElement; // .about-zone, the title's sticky range
+      const tail = intro.getBoundingClientRect().bottom - zone.getBoundingClientRect().bottom;
+      const pinGap = parseFloat(getComputedStyle(aboutHead).top) -
+        (parseFloat(getComputedStyle(tickerWrap).top) + tickerWrap.offsetHeight);
+      intro.style.setProperty('--ticker-release', `${aboutHead.offsetHeight + tail + pinGap}px`);
+    }
   }
 
   function update() {
     ticking = false;
+    // Phones: glass behind the ticker while it's pinned to the bottom of the
+    // screen (a class toggle only; the browser does the pinning itself)
+    if (tickerWrap) {
+      const atBottom = isStacked &&
+        tickerWrap.getBoundingClientRect().bottom >= window.innerHeight - tickerLift - 1;
+      tickerWrap.classList.toggle('is-at-bottom', atBottom);
+    }
     const scrollingUp = window.scrollY < lastScrollY;
     lastScrollY = window.scrollY;
     let p = clamp(window.scrollY / (window.innerHeight * SCROLL_RANGE), 0, 1);
@@ -155,7 +216,7 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     // screen to the end of the name) and retracts from right to left; the tagline
     // slides left with it, both gone a bit past halfway through the glide.
     // Everything reverses when scrolling back up.
-    const q = clamp(p * 1.8, 0, 1);
+    const q = clamp(p * retractRate, 0, 1);
     const nameTop = bigTop + startY * k;
     const ruleTop = nameTop + ruleOffset * (s / startScale);
     const ruleTop0 = bigTop + startY + ruleOffset; // where the rule sits at the top of the page
@@ -250,15 +311,51 @@ window.addEventListener('load', () => window.scrollTo(0, 0));
     });
   }
 
+  // Narrow-screen menu: the Menu button shows/hides the nav list. It closes again when a
+  // link is chosen, on a click outside the header, or on Escape.
+  const navToggle = document.querySelector('.nav-toggle');
+  const navBar = document.getElementById('navBar');
+  if (navToggle && navBar) {
+    const setMenu = (open) => {
+      navBar.classList.toggle('is-open', open);
+      navToggle.setAttribute('aria-expanded', String(open));
+      navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    navToggle.addEventListener('click', () => setMenu(!navBar.classList.contains('is-open')));
+    navBar.addEventListener('click', (e) => {
+      if (e.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (navBar.classList.contains('is-open') && !e.target.closest('#siteHeader')) setMenu(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navBar.classList.contains('is-open')) {
+        setMenu(false);
+        navToggle.focus();
+      }
+    });
+  }
+
   // Contact ticker: clicking it toggles a panel of links with Copy buttons.
   // The ticker keeps scrolling the whole time; only the panel opens and closes.
   const tickerButton = document.querySelector('.photo-ticker');
   const contactPanel = document.getElementById('contactPanel');
   if (tickerButton && contactPanel) {
+    // Open toward the roomier side: up from a ticker in the lower half of the
+    // screen, down from one in the upper half (on phones it moves from the
+    // bottom of the screen to under the header, so this is re-checked on scroll)
+    const aimPanel = () => {
+      const r = tickerButton.getBoundingClientRect();
+      contactPanel.classList.toggle('opens-down', r.top + r.height / 2 < window.innerHeight / 2);
+    };
     const setOpen = (open) => {
+      if (open) aimPanel();
       contactPanel.hidden = !open;
       tickerButton.setAttribute('aria-expanded', String(open));
     };
+    window.addEventListener('scroll', () => {
+      if (!contactPanel.hidden) aimPanel();
+    }, { passive: true });
 
     tickerButton.addEventListener('click', () => setOpen(contactPanel.hidden));
 

@@ -4,7 +4,7 @@ Tate Christensen's portfolio. It's a static site of plain HTML, CSS and JS for G
 
 ## Files
 - `index.html`: the whole site.
-- `main.css`: the Swiss-style stylesheet. The CSS variables at the top are the source of truth: `--bg #F4F3EF`, `--ink #111`, `--muted #555`, `--accent #E2231A`, Helvetica stack, `--gutter 5vw`, `--header-height 70px`.
+- `main.css`: the Swiss-style stylesheet. The CSS variables at the top are the source of truth: `--bg #F4F3EF`, `--ink #111`, `--muted #555`, `--accent #E2231A`, Helvetica stack, `--gutter 5vw`, `--header-gutter` (0.5 × gutter, so the header's name and nav sit a little wider than the page content), `--header-height 70px`.
 - `main.js`: all the scroll-linked behavior, in one IIFE. `measure()` runs on load and resize, computes positions, and sets CSS variables. `update()` runs on scroll through rAF.
 - `images/gradpic-1200.jpeg`: the photo used on the site, made with `sips -Z 1200`. `gradpic.jpeg` is the original.
 - Project images in `images/`, all shown in 4:3 boxes:
@@ -37,6 +37,17 @@ Tate Christensen's portfolio. It's a static site of plain HTML, CSS and JS for G
   - A rule that draws from the right and stops at the first letter.
   - Full-bleed glass behind the head, ending at the rule.
 - **Projects and items:** projects with photos (`article.project`) have a 4:3 `.project-media` box on the left and the title plus description on the right. Everything after Web Development uses `.item-grid` (two columns of `article.item`). Rows animate in with `.is-in`.
+- **Project links:** a project title or a phrase in body text can link to its GitHub repo.
+  - A title link is `<a href=… target="_blank" rel="noopener">` inside `.project-title`. It gets a 2px underline that turns red on hover. Tate didn't like the ↗ arrow, so don't use it.
+  - A link in body text is `a.text-link`, with a 1px underline that turns red on hover.
+  - Current links: Debian Home Lab goes to github.com/tateanders/homelab, Music Manager to github.com/tateanders/Music-Manager, and the Sysadmin course's "Minecraft server" to github.com/tateanders/mcServer-sysadmin.
+- **Repo preview cards:** every repo link is followed directly by a `span.link-preview`, which fades in on hover or focus.
+  - It's triggered with `.project-title:hover + .link-preview` or `.text-link:hover + .link-preview`, so it must be the very next element.
+  - The card is made only of spans, so it's valid inside a `<p>`. It's absolutely positioned with no offsets, so it opens right under the title, or under the line holding an inline link.
+  - It shows a GitHub label, the repo name, a language bar, and "Updated <month year>".
+  - Language bar: each segment's `flex` value is its percentage, with a minimum of 0.4. The largest language is ink, the second red, the rest grey.
+  - **The data is hardcoded.** It was taken from the GitHub API (`/repos/tateanders/<repo>` and `/languages`) on 2026-12-16. Refresh it by hand if the repos change much.
+  - Tate compared it against GitHub's own social preview image and chose this card.
 - **`.project-media` variants:**
   - `--shot`: a desktop screenshot that fills the box with `object-fit: cover`, anchored top-left.
   - `--phones`: two phone screenshots side by side. They're sized by **width (30%)**, not height. Sizing by height let the images' intrinsic width push the grid column wider.

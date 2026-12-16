@@ -14,6 +14,7 @@
 
   --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --gutter: 5vw;      /* outer page margin */
+  --header-gutter: calc(var(--gutter) * 0.5); /* header sits a bit wider than the page */
   --title-docked: 1.6rem; /* name size in the header */
 }
 
@@ -54,7 +55,7 @@ p {
   justify-content: flex-end; /* nav right; the name is positioned on its own */
   align-items: center;
 
-  padding: 0 var(--gutter);
+  padding: 0 var(--header-gutter);
   height: var(--header-height);
   box-sizing: border-box;
 }
@@ -96,7 +97,7 @@ p {
 .site-title {
   position: fixed;
   top: calc((var(--header-height) - var(--title-docked)) / 2);
-  left: var(--gutter);
+  left: var(--header-gutter);
   margin: 0;
   font-size: var(--title-docked);
   font-weight: 700;
@@ -436,6 +437,11 @@ p {
   width: max-content;
   /* Duration scales with the text length; 32s keeps the contact line readable */
   animation: ticker 32s linear infinite;
+  /* Keep the track on its own GPU layer for good. Otherwise the browser can
+     promote/demote it mid-animation, re-rasterizing the text and SVG icons,
+     which shows up as a flash at random moments. */
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 /* Contact panel: opens upward over the bottom of the photo, one ruled row per
@@ -566,8 +572,8 @@ p {
 }
 
 @keyframes ticker {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -741,6 +747,131 @@ p {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
+}
+
+/* Links to project repos, in a title or mid-sentence: a plain underline,
+   turning red on hover like the nav. */
+.project-title a,
+.text-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.project-title a {
+  text-decoration-thickness: 2px;  /* heavier to suit the bold title */
+}
+
+.project-title a:hover,
+.project-title a:focus-visible,
+.text-link:hover,
+.text-link:focus-visible {
+  color: var(--accent);
+}
+
+/* ----- Hover preview for a repo link -----
+   A small card in the site's style (repo name, language split, last update)
+   that fades in under a repo link while it's hovered or focused. Built from
+   spans so it can also follow a link mid-sentence. It's only a picture of
+   where the link goes, so it ignores the pointer. */
+.project-text {
+  position: relative;
+}
+
+.link-preview {
+  position: absolute;
+  z-index: 30;
+  /* No top/left: an absolute box with no offsets stays where it would sit in
+     the flow, i.e. right under the title (or the line holding the link) */
+  display: block;
+  width: 280px;
+  margin-top: -0.4rem;
+  padding: 0.9rem 1rem 0.8rem;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  background-color: var(--bg);
+  border: 1px solid var(--ink);
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.12);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-align: left;
+  color: var(--ink);
+}
+
+/* Mid-sentence links: the card starts on the line below the link */
+.text-link + .link-preview {
+  margin-top: 0.35rem;
+}
+
+.project-title:hover + .link-preview,
+.project-title:focus-within + .link-preview,
+.text-link:hover + .link-preview,
+.text-link:focus-visible + .link-preview {
+  opacity: 1;
+  transform: none;
+}
+
+.preview-source {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.preview-source svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: currentColor;
+}
+
+.preview-repo {
+  display: block;
+  margin: 0.5rem 0 0.8rem;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+/* Language split as one thin bar: biggest in ink, second in red, rest grey.
+   Each segment's flex value is its percentage (min 0.4 so tiny ones show). */
+.preview-langbar {
+  display: flex;
+  height: 4px;
+  gap: 2px;
+}
+
+.preview-langbar span:nth-child(1) { background-color: var(--ink); }
+.preview-langbar span:nth-child(2) { background-color: var(--accent); }
+.preview-langbar span:nth-child(n+3) { background-color: #B9B6AE; }
+
+.preview-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin-top: 0.5rem;
+  font-weight: 500;
+}
+
+.preview-lang span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.preview-meta {
+  display: block;
+  margin-top: 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(17, 17, 17, 0.15);
+  color: var(--muted);
 }
 
 /* Compact two-column grid for items without photos (courses, ORTSOC rotations):

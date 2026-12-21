@@ -95,7 +95,7 @@
                     Oregon State, I made the Dean's List in spring 2026, finished with a 3.5 GPA in my cybersecurity option, and completed a
                     10-month practicum at ORTSOC. I also led DJing and special event coordination for Pi Kappa Alpha, all while serving
                     part-time at a local brewpub. The subjects I most enjoyed in school were Security Engineering, Penetration Testing,
-                    Low-Level Programming, and UX design.
+                    Low-Level Programming, and UX Design.
                 </p>
                 <p>
                     Born and raised in Salt Lake City, I grew up snowboarding, mountain biking, climbing, and backpacking. In 2017 I received
@@ -140,10 +140,10 @@
                         </div>
                     </div>
                     <div class="project-text">
-                        <h3 class="project-title">ADHD planner & task manager</h3>
+                        <h3 class="project-title">ADHD Planner & Task Manager</h3>
                         <p>
-                            This is an ongoing project I started building for the Apple Swift student challenge. The goal is to eliminate as much
-                            friction as possible when planning out tasks and scheduled events while providing useful tools to help individuals with
+                            This is an ongoing project I started building for the Apple Swift Student Challenge. The goal is to eliminate as much
+                            friction as possible when planning out tasks and scheduled events by providing useful tools to help individuals with
                             ADHD function at a higher level. This is done by strategically limiting buried menus and simplifying the UI while
                             gamifying the whole process to make it more enjoyable.
                         </p>
@@ -168,16 +168,16 @@
                         </span>
                         <p>
                             When learning how to DJ, I noticed how frustrating it could be to organize a music library with thousands of songs. You set
-                            up folders with different genres, load those into Serato crates, then if you want to move songs between folders or use your
-                            library on a friend’s laptop, everything needs to get set up again.
+                            up folders with different genres, load them into Serato crates, then if you want to move songs between folders or use your
+                            library on a friend’s laptop, everything needs to be set up again.
                         </p>
                         <p>
-                            This project, built with a frontend and backend in C using Raylib and the Clay layout library goes through all of your
-                            music and adds frame metadata to the mp3 files reflecting their directory path, which can be used with Serato smart crates
+                            This project, built with a frontend and backend in C using raylib and the Clay layout library goes through all of your
+                            music and adds frame metadata to the MP3 files reflecting their directory path, which can be used with Serato Smart Crates
                             to make the playlist structure in Serato mirror that in the directory.
                         </p>
                         <p>
-                            I also added a feature that uses Blake2B hashing to find any duplicate mp3 files across the user’s library and show where
+                            I also added a feature that uses BLAKE2b hashing to find any duplicate MP3 files across the user’s library and show where
                             each copy is located.
                         </p>
                     </div>
@@ -205,12 +205,16 @@
                             Currently building a hardened Debian 13 home server with key-only SSH, a default-deny UFW firewall, and automatic security updates,
                             all managed remotely over SSH and Tailscale. Found and fixed two firewall bypasses where Docker and Tailscale added
                             iptables rules ahead of UFW, then verified the fixes with port tests and kernel logs and confirmed they hold after reboots.
-                            Automated installs with re-runnable Bash scripts that verify their own results and installed a reviewed third-party
-                            firewall script from a copy kept in the repo so rebuilds stay consistent.
+                        </p>
+                        <p>
+                            Wrote Bash scripts to automate installs that are re-runnable and verify their own results.
                         </p>
                         <p>
                             Wrote a rebuild guide and decision log, including root-causing a boot failure to a stale bootloader left over from a
                             previous OS install.
+                        </p>
+                        <p>
+                            Reviewed and pinned a third-party firewall script in the repo so rebuilds always install the same version.
                         </p>
                     </div>
                 </article>
@@ -235,10 +239,10 @@
                     <div class="project-text">
                         <h4 class="project-title">Clause Vault</h4>
                         <p>
-                            Worked with a peer to create a React database management system (DBMS) to track and manage training data for an AI model
+                            Worked with a peer to create a React database management system to track and manage training data for an AI model
                             whose purpose is to classify legal terms in terms and conditions, privacy policies, and terms of service agreements. This
                             DBMS simplifies inputting and correlating relationships between clauses, companies, industry types, semantic meanings, and
-                            document names to allow for more time to be spent collecting and verifying training data for the model.
+                            document names to allow more time to be spent collecting and verifying training data for the model.
                         </p>
                     </div>
                 </article>
@@ -255,7 +259,7 @@
                         <p>
                             Worked with a team to build a phishing report site for ORTSOC. Employees at client companies report a suspicious email 
                             with the sender, message and any additional comments. The reports are stored in a MySQL database through a Node and Express 
-                            API, and ORTSOC's analysts get a dashboard where they can filter reports by client or show only the unreviewed ones, then 
+                            API, and ORTSOC's analysts view a dashboard where they can filter reports by client or show only the unreviewed ones, then 
                             mark each one as reviewed once they've looked at it.
                         </p>
                     </div>
@@ -277,7 +281,7 @@
 
                 <article class="item">
                     <h4 class="item-title">Operating Systems 1</h4>
-                    <p>Wrote my own Unix smallsh in C that runs commands by forking and exec'ing child processes, and handles I/O redirection, background processes and custom signal handling for Ctrl-C and Ctrl-Z.</p>
+                    <p>Wrote a Unix smallsh in C that runs commands by forking and exec'ing child processes, and handles I/O redirection, background processes and custom signal handling for Ctrl-C and Ctrl-Z.</p>
                     <p>Built a one-time pad encryption system as five C programs (key generator, encryption and decryption servers, and their clients) that send data over network sockets, with each server forking a new process for every connection.</p>
                 </article>
 
@@ -296,13 +300,13 @@
             <h3 class="group-title">Other Coursework</h3>
             <div class="item-grid">
                 <article class="item">
-                    <h4 class="item-title">Software Engineering</h4>
-                    <p>Worked collaboratively to build a music playlist manager in C backed by Python microservices using Agile sprints and user stories, then practiced testing with black-box, white-box, random testing and test-driven development, including a team project using GitHub Actions.</p>
+                    <h4 class="item-title">Artificial Intelligence</h4>
+                    <p>Implemented search algorithms such as BFS, DFS, A*, and beam search using Python and C++. Worked through game theory behind classic AI with minimax, logic and inference, probability and Bayesian networks.</p>
                 </article>
 
                 <article class="item">
-                    <h4 class="item-title">Artificial Intelligence</h4>
-                    <p>Implemented search algorithms such as BFS, DFS, A*, and beam search using python and C++. Worked through game theory behind classic AI with minimax, logic and inference, probability and Bayesian networks.</p>
+                    <h4 class="item-title">Software Engineering</h4>
+                    <p>Worked collaboratively to build a music playlist manager in C backed by Python microservices using Agile sprints and user stories, then practiced testing with black-box, white-box, random testing and test-driven development, including a team project using GitHub Actions.</p>
                 </article>
 
                 <article class="item">
@@ -325,12 +329,12 @@
             <div class="item-grid">
                 <article class="item">
                     <h4 class="item-title">Penetration Testing</h4>
-                    <p>Ran a penetration test on a client environment to find vulnerabilities that could actually be exploited using Kali Linux, Nmap and Metasploit. Wrote custom Bash scripts against services that turned up vulnerabilities, and documented findings so the client could see how an attack could play out and what they needed to fix.</p>
+                    <p>Ran a penetration test on a client environment to find vulnerabilities that could be exploited using Kali Linux, Nmap and Metasploit. Wrote custom Bash scripts against services that turned up vulnerabilities, and documented findings so the client could see how an attack could play out and what they needed to fix.</p>
                 </article>
 
                 <article class="item">
                     <h4 class="item-title">Risk Assessment</h4>
-                    <p>Assisted risk assessments for two client organizations as part of ORTSOC's GRC track. Documented the gaps found using the NIST Cybersecurity Framework to give clients recommendations for fixing them.</p>
+                    <p>Collaborated on risk assessments for two client organizations as part of ORTSOC's GRC track. Documented the gaps found using the NIST Cybersecurity Framework to give clients recommendations for remediation.</p>
                 </article>
 
                 <article class="item">
@@ -365,20 +369,21 @@
 
                 <article class="item">
                     <h4 class="item-title">Network Security</h4>
-                    <p>Fuzzed and took down a vulnerable C server through a stack buffer overflow, then hardened it with bounds-checked input handling, and wrote iptables firewall rules and analyzed VPN traffic in Wireshark (IKEv1, IKEv2, L2TPv3, GRE).</p>
                     <p>Designed a secure network for a fictional 10,000 student university, splitting it into three security zones based on how sensitive the data was, with layered firewalls, IDS/IPS and DDoS protection, and wrote it up as an executive summary and technical briefing.</p>
+                    <p>Fuzzed and took down a vulnerable C server through a stack buffer overflow, then hardened it with bounds-checked input handling, and wrote iptables firewall rules and analyzed VPN traffic in Wireshark (IKEv1, IKEv2, L2TPv3, GRE).</p>
                 </article>
 
                 <article class="item">
                     <h4 class="item-title">Digital Forensics</h4>
-                    <p>Worked in a team of five investigating a Windows disk image in an insider data theft case, using Autopsy, Registry Explorer, ShellBags Explorer and a hex editor (HxD) to rebuild a timeline showing the suspect copied company folders to a USB drive and hid certificates inside an image file to sneak them out.</p>
-                    <p>Carved a hidden PDF out of a JPEG by hand in a hex editor, and covered the legal side of forensics (evidence handling, the Fourth Amendment and e-discovery).</p>
+                    <p>Worked in a team of five investigating a Windows disk image in an insider data theft case, using Autopsy, Registry Explorer, ShellBags Explorer and a hex editor to rebuild a timeline showing the suspect copied company folders to a USB drive and hid certificates inside an image file to sneak them out.</p>
+                    <p>Carved a hidden PDF out of a JPEG by hand in a hex editor and covered the legal side of forensics (evidence handling, the Fourth Amendment and e-discovery).</p>
                 </article>
 
                 <article class="item">
                     <h4 class="item-title">Defense Against the Dark Arts</h4>
-                    <p>Reverse engineered a 32-bit x86 binary bomb in Kali with gdb, stepping through the assembly to find the input that defused each of its six phases, and mapped a simulated phishing breach to MITRE ATT&amp;CK techniques from ticket logs.</p>
-                    <p>Triaged a live incident across web, DNS, process and netflow logs to build a timeline, assign a severity and write an escalation message with containment steps, and audited a fictional company against the CIS Controls (IG1) with a gap analysis report.</p>
+                    <p>Audited a simulated company against all 56 CIS IG1 safeguards (5 met, 20 partial, 31 missing) and wrote a prioritized gap analysis. Rebuilt checklist from the official CIS workbook after catching mislabeled/nonexistent controls in the provided template.</p>
+                    <p>Reverse engineered a 32-bit x86 binary bomb in Kali with GDB, stepping through the assembly to find the input that defused each of its six phases, and mapped a simulated phishing breach to MITRE ATT&amp;CK techniques from ticket logs.</p>
+                    <p>Triaged a live incident across web, DNS, process and netflow logs to build a timeline and assign a severity and write an escalation message with containment steps.</p>
                 </article>
 
                 <article class="item">
